@@ -32,9 +32,19 @@ OBT Lean source comments, identifiers, and console output are in English.
 | [test_obt.lean](test_obt.lean) | OBT proofs and a console demonstration of keys, signatures, and verification |
 | [obt_src/](obt_src/) | Reference Python and JavaScript implementations, examples, and OBT documentation |
 
-## Quick start on Windows
+## Quick start
 
-Install Lean using the [official installation guide](https://lean-lang.org/install/), then open PowerShell in this repository:
+Install Lean using the [official installation guide](https://lean-lang.org/install/) for your operating system. Open a new terminal after installation, and run the commands below from the repository root (the directory containing `test_obt.lean`). No Mathlib installation or Lake configuration is required.
+
+### Windows (PowerShell)
+
+Open PowerShell in the repository folder, or navigate to it, for example:
+
+```powershell
+cd D:\data_codex\lean
+```
+
+Check Lean and run the introductory examples:
 
 ```powershell
 lean --version
@@ -51,15 +61,74 @@ lean -o obt/ecc.olean obt/ecc.lean
 lean --run test_obt.lean
 ```
 
-Run the demo after successful library compilation. Recompile the library after editing `obt/ecc.lean`; `obt/ecc.olean` is a generated file. The path setting applies to the current PowerShell session.
-
-To check the OBT proofs without running its `main` function:
+If Lean was installed through Elan but PowerShell cannot find it, add its default location to the current session and try again:
 
 ```powershell
+$env:Path = "$env:USERPROFILE\.elan\bin;$env:Path"
+lean --version
+```
+
+### Linux (Bash)
+
+Open a terminal in the repository folder. Check Lean and run the introductory examples:
+
+```bash
+lean --version
+lean --run hello_world.lean
+lean --run example1.lean
+lean --run example2.lean
+```
+
+Compile the OBT library and run the demo if compilation succeeds:
+
+```bash
+export LEAN_PATH="."
+lean -o obt/ecc.olean obt/ecc.lean && lean --run test_obt.lean
+```
+
+If Lean was installed through Elan but the shell cannot find it, add its default location to the current session:
+
+```bash
+export PATH="$HOME/.elan/bin:$PATH"
+lean --version
+```
+
+### macOS (Zsh or Bash)
+
+Open Terminal in the repository folder. Check Lean and run the introductory examples:
+
+```sh
+lean --version
+lean --run hello_world.lean
+lean --run example1.lean
+lean --run example2.lean
+```
+
+Compile the OBT library and run the demo if compilation succeeds:
+
+```sh
+export LEAN_PATH="."
+lean -o obt/ecc.olean obt/ecc.lean && lean --run test_obt.lean
+```
+
+If Lean was installed through Elan but the shell cannot find it, add its default location to the current session:
+
+```sh
+export PATH="$HOME/.elan/bin:$PATH"
+lean --version
+```
+
+### Checking proofs and rebuilding
+
+On all three platforms, run the demo only after successful library compilation. Recompile the library after editing `obt/ecc.lean`; `obt/ecc.olean` is a generated file. The environment settings above apply to the current terminal session.
+
+After compiling the library and setting `LEAN_PATH`, check the OBT proofs without running its `main` function:
+
+```text
 lean test_obt.lean
 ```
 
-The OBT library and demonstration have been compiled and run with Lean 4.36.0. See either OBT guide for further setup details.
+The OBT library and demonstration have been compiled and run on Windows with Lean 4.36.0. The Linux and macOS commands use the same Lean workflow with their shell syntax; they have not been executed on those platforms in this project. See either OBT guide for further details about the model and proofs.
 
 ## What the OBT example teaches
 
