@@ -249,6 +249,8 @@ This is **the conditional probability after fixing u**. Exactly one v survives f
 
 The spectrum's colours and geometry identify the surviving cells. Internally, the model stores conditional values of 0 or 1; divide by 18 to obtain joint probabilities. A bright cell therefore represents joint probability 1/18, not 1.
 
+The exact zero/one conditional probabilities above assume the ideal transform over Z18. With power-of-two registers and an appropriate approximate construction, probability can spread around the relevant frequencies; the exact distribution depends on the state preparation and transform. Prime subgroup order alone does not determine peak sharpness: it mainly simplifies modular postprocessing.
+
 ## 7. The complete default example
 
 ### 7.1 Public parameters and curve membership
@@ -301,7 +303,7 @@ The table shows 18 distinct points before returning to O. In particular, 7G=(10,
 
 ### 7.3 All 18 contributions to the sum
 
-The program obtains the zero coset from the public function. For this public point, it is described by a=−7b modulo 18, or equivalently a=11b modulo 18.
+The JavaScript program obtains the zero coset from the public function. For this public point, it is described by a=−7b modulo 18, or equivalently a=11b modulo 18.
 
 The table gives the unreduced integer 5a+17b and the corresponding number of full phase turns. Column t indexes the contribution, with b=t.
 
@@ -544,6 +546,20 @@ The model precomputes multiples of G; that table already contains enough informa
 We use an ideal exact transform over Z18. Real implementations require specific registers, reversible arithmetic, gates, and finite precision. An 18-state transform should not be confused with the usual Fourier transform on a register with 32 states.
 
 The demo does not include noise, error correction, the cost of point calculations, or the resources required to attack secp256k1. Our curve has only 18 points, and its discrete logarithm is easy classically too. The speed of this animation does not establish anything about Bitcoin's real-world security.
+
+### Formal verification companion: the exact Lean scope
+
+The companion [f17qc_algo.lean](f17qc_algo.lean) verifies a **fixed worked instance**, rather than the complete process of discovering a secret from a public input. This distinction matters when comparing it with the JavaScript visualisation:
+
+- In JavaScript, the program constructs the zero coset by evaluating the public-point function, then computes its Fourier sums. No private scalar is supplied as a parameter.
+- In Lean, `zeroCosetA b = (11 * b) % 18` is a proposed formula chosen from the known example d=7, since −7 ≡ 11 modulo 18. The theorem `zero_coset_iff` verifies that formula against `oracle Q` for all input pairs. **The constant is checked against the public function, not derived from it.**
+- Likewise, `survives u v` contains the fixed expression `7 * u`. The theorem `phase_sum_certificate` checks that proposed support rule against the exact algebraic phase sums. It does not discover 7 by analysing a supplied public point.
+
+The algebraic calculation uses coefficient vectors for polynomial remainders modulo **Φ₁₈(X) = X⁶ − X³ + 1**. Lean checks the representation, the resulting remainders, and the integer normalisation weights. It also checks modular recovery, partial-sample intersection, and the final point equality for this example.
+
+**The bridge to complex analysis is not yet formalised:** evaluating these polynomials at exp(2πi/18), the complex Fourier transform, and Born's rule belong to the mathematical explanation in this guide, not to the existing Lean proofs. In particular, proving the stated integer normalisation identities is not itself a formal proof of the quantum probability interpretation. The general curve group laws and an end-to-end quantum algorithm are also outside this file's scope.
+
+The constants are therefore legitimate, explicitly verified example data. They should not be presented as the output of a Lean algorithm that recovers an initially unknown key from Q. A future extension could formalise the public-input coset construction and its link to the complex Fourier calculation separately.
 
 ## 11. Technical files and numerical details
 

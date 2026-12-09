@@ -18,6 +18,16 @@ oracle and zero coset; exact integer polynomial remainders for all 324
 frequency pairs of the default public key; modular recovery and candidate
 intersection; integer normalisation certificates.
 
+DEFAULT INSTANCE: this file checks the fixed public key Q=(10,15), whose
+known scalar is d=7. The constants 11 in zeroCosetA and 7 in survives are
+chosen from this worked example. zero_coset_iff checks the proposed coset
+against the public oracle; it does not derive 11 from Q. Likewise,
+phase_sum_certificate checks the proposed support rule, not an algorithm
+that discovers the constant 7 from Q. The browser JavaScript instead
+constructs the coset and computes its spectrum from public point inputs.
+Thus this is verification of a concrete instance, not a formal end-to-end
+public-input key-recovery algorithm.
+
 SCOPE: the Fourier phase polynomial is reduced modulo Phi_18(X)=X^6-X^3+1.
 These are exact integer certificates, not floating-point trigonometry.
 The interpretation at the complex primitive root exp(2*pi*i/18), the
@@ -101,6 +111,8 @@ theorem seven_G : mulRaw 7 G = Q := by decide
 def oracle (pub : Point) (a b : Nat) : Point :=
   add (mulRaw (a % 18) G) (mulRaw (b % 18) pub)
 
+-- Fixed worked-example constant: 11 = -7 mod 18. It is not inferred here.
+-- zero_coset_iff below verifies it against oracle Q on all 324 inputs.
 def zeroCosetA (b : Nat) : Nat := (11 * b) % 18
 
 theorem oracle_default_relation : ∀ a b : Scalar,
@@ -144,13 +156,17 @@ theorem phase_zero : ∀ j : Fin 6,
 theorem phase_successor : ∀ e : Scalar, ∀ j : Fin 6,
     phaseCoeff (e.val + 1) j = timesX (phaseCoeff e.val) j := by decide
 
--- Exponents are computed from the actual default coset, not d as an input.
+-- Exponents use the fixed coset formula certified by zero_coset_iff.
+-- No d parameter is accepted here, but the chosen 11 encodes the known
+-- example scalar. The formal file verifies this formula, not its discovery.
 def phaseExponent (u v t : Nat) : Nat :=
   (u * zeroCosetA t + v * t) % 18
 
 def phaseRemainder (u v : Nat) (j : Fin 6) : Int :=
   ((List.range 18).map (fun t => phaseCoeff (phaseExponent u v t) j)).foldl (· + ·) 0
 
+-- Proposed support rule for the known d=7 example, not a recovered secret.
+-- phase_sum_certificate proves agreement with the exact phase calculation.
 def survives (u v : Nat) : Bool := (7 * u) % 18 == v % 18
 
 -- All 324 frequency pairs, every coefficient. This is the exact certificate

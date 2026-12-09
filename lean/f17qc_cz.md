@@ -249,6 +249,8 @@ To je **podmíněná pravděpodobnost po zafixování u**. Pro každé u přeži
 
 Barvy mřížky spektra a její geometrická poloha ukazují, které buňky přežívají. Interní pole modelu ukládá podmíněné hodnoty 0 nebo 1; společnou pravděpodobnost získáme dělením 18. Jasná buňka tedy znamená společnou pravděpodobnost 1/18, nikoliv 1.
 
+Přesné nulové a jednotkové podmíněné pravděpodobnosti výše předpokládají ideální transformaci nad Z18. Při použití registrů o velikosti 2ᵐ a vhodné aproximační konstrukce se pravděpodobnost může rozložit kolem souvisejících frekvencí; přesné rozdělení závisí na přípravě stavu a transformaci. Samotná prvočíselnost řádu podgrupy neurčuje ostrost píků, ale především usnadňuje modulární zpracování vzorku.
+
 ## 7. Kompletní výchozí ukázka
 
 ### 7.1 Veřejné parametry a kontrola bodů
@@ -301,7 +303,7 @@ Tabulka ukazuje 18 různých bodů před návratem do O. Zvláště 7G=(10,15), 
 
 ### 7.3 Všech 18 příspěvků do součtu
 
-Program z veřejné funkce najde nulovou třídu. Pro tento bod odpovídá a=−7b modulo 18, tedy také a=11b modulo 18.
+JavaScriptový program z veřejné funkce najde nulovou třídu. Pro tento bod odpovídá a=−7b modulo 18, tedy také a=11b modulo 18.
 
 Následující tabulka uvádí celé, dosud neredukované číslo 5a+17b a počet úplných otáček fáze. Sloupec t je pořadí příspěvku a b=t.
 
@@ -544,6 +546,20 @@ Model předpočítává násobky G; tato tabulka už sama obsahuje dost informac
 Používáme ideální přesnou transformaci nad Z18. Reálné implementace pracují s konkrétními registry, reverzibilní aritmetikou, hradly a omezenou přesností. Transformace nad 18 stavy se nemá automaticky zaměňovat za běžnou Fourierovu transformaci nad registrem s 32 stavy.
 
 Nezahrnujeme šum, korekci chyb, cenu výpočtu bodů ani prostředky potřebné pro útok na secp256k1. Naše křivka má jen 18 bodů a její diskrétní logaritmus je snadný i klasicky. Závěry o reálné bezpečnosti Bitcoinu nelze odvozovat z rychlosti této animace.
+
+### Doprovodné formální ověření: přesný rozsah Lean souboru
+
+Doprovodný [f17qc_algo.lean](f17qc_algo.lean) ověřuje **pevně zvolenou výchozí instanci**, nikoliv celý proces odvození tajného skaláru z veřejného vstupu. Při srovnání s JavaScriptovou vizualizací je důležité rozlišit:
+
+- JavaScript sestavuje nulovou třídu vyhodnocováním veřejné bodové funkce a potom počítá její Fourierovy součty. Privátní skalár nepřijímá jako parametr.
+- V Leanu je `zeroCosetA b = (11 * b) % 18` navržený výraz zvolený podle známé ukázky d=7, protože −7 ≡ 11 modulo 18. Věta `zero_coset_iff` jej ověřuje proti `oracle Q` pro všechny vstupní dvojice. **Konstanta je ověřena proti veřejné funkci, ne z ní odvozena.**
+- Podobně `survives u v` obsahuje pevný výraz `7 * u`. Věta `phase_sum_certificate` ověřuje tento navržený popis podpory proti přesným algebraickým součtům fází. Nezískává konstantu 7 analýzou zadaného veřejného bodu.
+
+Algebraický výpočet používá vektory koeficientů polynomiálních zbytků modulo **Φ₁₈(X) = X⁶ − X³ + 1**. Lean kontroluje jejich reprezentaci, výsledné zbytky a celočíselné normalizační váhy. Ověřuje také modulární obnovu, průnik částečných vzorků a závěrečnou rovnost bodů této ukázky.
+
+**Most ke komplexní analýze zatím není formalizován:** vyhodnocení těchto polynomů v exp(2πi/18), komplexní Fourierova transformace a Bornovo pravidlo patří do matematického vysvětlení v tomto návodu, nikoliv mezi dosavadní Lean důkazy. Důkaz uvedených celočíselných normalizačních identit zejména není sám o sobě formálním důkazem kvantové interpretace pravděpodobností. Mimo rozsah souboru zůstávají i obecné grupové zákony křivky a úplný kvantový algoritmus.
+
+Konstanty jsou tedy legitimní a výslovně ověřená data příkladu. Nemají se ale prezentovat jako výsledek Lean algoritmu, který z Q obnovil původně neznámý klíč. Navazující rozšíření může samostatně formalizovat konstrukci třídy z veřejných vstupů a její vztah ke komplexnímu Fourierovu výpočtu.
 
 ## 11. Technické soubory a numerické detaily
 
