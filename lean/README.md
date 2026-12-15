@@ -2,7 +2,7 @@
 
 This project explores the mathematics behind Bitcoin through small, executable models and proofs checked by Lean 4. The goal is to build understanding and verification step by step: state a precise property, implement the relevant calculation, and prove what the implementation guarantees.
 
-The project starts with **One Byte Toy (OBT)**, an educational eight-bit Bitcoin-inspired model, and includes **F17 QC**, an exact finite verification companion to a Fourier-interference visualisation. The next planned step focuses on **hash functions**. Introductory Lean examples provide the programming and proof techniques used along the way. The current executable examples use Lean 4 without Mathlib.
+The project starts with **One Byte Toy (OBT)**, an educational eight-bit Bitcoin-inspired model, and includes **F17 QC**, an exact finite verification companion to a Fourier-interference visualisation. The **ASH24** examples connect a byte-level hash to the OBT signature model. Introductory Lean examples provide the programming and proof techniques used along the way. The current executable examples use Lean 4 without Mathlib.
 
 ## Roadmap
 
@@ -10,7 +10,7 @@ The project starts with **One Byte Toy (OBT)**, an educational eight-bit Bitcoin
 |---|---|---|
 | 1. OBT | Modular arithmetic, elliptic-curve operations, public keys, and a toy signature equation | Implemented with executable examples and proofs of selected properties |
 | 2. F17 QC | F17 point arithmetic, hidden cosets, exact phase-sum certificates, and modular private-scalar recovery | Implemented as a standalone Lean file; see [English](f17qc.md) and [Czech](f17qc_cz.md) guides |
-| 3. Hash functions | Bit and word operations, message processing, and precisely stated properties of a hash implementation | Planned; reference ASH24 code is available in `obt_src/core/ash24.py`, but has not yet been implemented or verified in Lean |
+| 3. Hash functions | Bit and word operations, message processing, and precisely stated properties of a hash implementation | Implemented in [ASH24](obt/ash24.lean) with a round inverse, a two-byte injectivity proof and a three-byte collision |
 
 OBT provides small numbers and inspectable calculations as a starting point for studying Bitcoin mathematics. Its curve and signature scheme are educational models. Each stage will distinguish computed examples, formally proved properties, and questions that remain open in the project.
 
@@ -34,18 +34,20 @@ OBT Lean source comments, identifiers, and console output are in English.
 | [obt/ecc.lean](obt/ecc.lean) | Reusable modular arithmetic, elliptic-curve points, scalar multiplication, and an educational ESS251 signature model |
 | [test_obt.lean](test_obt.lean) | OBT proofs and a console demonstration of keys, signatures, and verification |
 | [f17qc_algo.lean](f17qc_algo.lean) | Standalone F17 QC model with 34 checked theorems, exact algebraic phase-sum certificates, and scalar recovery; guides: [English](f17qc.md), [Czech](f17qc_cz.md) |
-| [obt_src/](obt_src/) | Reference Python and JavaScript implementations, examples, and OBT documentation |
+| [obt/ash24.lean](obt/ash24.lean) | Byte processing, UTF-8 input, round inversion and proofs |
+| [example_ash24.lean](example_ash24.lean) | Trace a payment through ASH24 and verify its ESS251 signature |
+| [test_ash24.lean](test_ash24.lean) | Checked collision example and executable regression tests |
 
 ## Quick start
 
-Install Lean using the [official installation guide](https://lean-lang.org/install/) for your operating system. Open a new terminal after installation, and run the commands below from the repository root (the directory containing `test_obt.lean`). No Mathlib installation or Lake configuration is required.
+Install Lean using the [official installation guide](https://lean-lang.org/install/) for your operating system. Open a new terminal after installation, and run the commands below from the repository’s `lean/` directory, which contains `test_obt.lean`. No Mathlib installation or Lake configuration is required.
 
 ### Windows (PowerShell)
 
 Open PowerShell in the repository folder, or navigate to it, for example:
 
 ```powershell
-cd D:\data_codex\lean
+cd lean
 ```
 
 Check Lean and run the introductory examples:
@@ -133,7 +135,7 @@ The OBT library and demonstration have been compiled and run on Windows with Lea
 
 ### Running F17 QC
 
-The F17 QC file is standalone: it does not import `obt/ecc.lean`, need its compiled `.olean` file, or require `LEAN_PATH`, Mathlib, or a Lake project. From the repository root, the same commands work in PowerShell, Bash, and Zsh:
+The F17 QC file is standalone: it does not import `obt/ecc.lean`, need its compiled `.olean` file, or require `LEAN_PATH`, Mathlib, or a Lake project. From the `lean/` directory, the same commands work in PowerShell, Bash, and Zsh:
 
 ```text
 lean f17qc_algo.lean
@@ -152,7 +154,50 @@ Lean checks modular inverses, curve membership of every generated multiple in on
 
 The demo makes a limitation visible: the example signature rejects a hash increased by 1 but accepts the original hash increased by 252, because the verification challenge is unchanged.
 
-These are proofs of the statements written in the files, not a cryptographic security guarantee or a complete formalization of the curve's group laws. ASH24, address encoding, mnemonic encoding, transactions, mining, and consensus are outside the current Lean model. The [English OBT guide](obt_lean.md) explains the exact proof scope and differences between the reference implementations.
+These are proofs of the statements written in the files, not a cryptographic security guarantee or a complete formalization of the curve's group laws. Address encoding, mnemonic encoding, transactions, mining, and consensus are outside the current Lean model. The [English OBT guide](obt_lean.md) explains the exact proof scope and differences between the reference implementations.
+
+## ASH24 in One Byte Toy
+
+Start with the [OBT walkthrough](../one-byte-toy/README.md) or open [OBT Lab](https://www.agamapoint.com/bitcoin/one-byte-toy/obt_lab.html#hash). The Lean example uses the same payment and the same toy signature equation. It works offline with Lean 4 alone.
+
+Run from `lean/` with Lean 4.36.0. Use a separate output directory so that both libraries are built from source without overwriting any compiled files in `obt/`.
+
+**PowerShell**
+
+```powershell
+New-Item -ItemType Directory -Force .build/obt | Out-Null
+$env:LEAN_PATH = ".build"
+```
+
+**Bash or Zsh**
+
+```sh
+mkdir -p .build/obt
+export LEAN_PATH=.build
+```
+
+**Then run in the same terminal**
+
+```sh
+lean -o .build/obt/ecc.olean obt/ecc.lean
+lean -o .build/obt/ash24.olean obt/ash24.lean
+lean --run example_ash24.lean
+lean --run test_ash24.lean
+```
+
+The example prints six block states. Alice signs `Pay Bob 3` with private scalar 3. Bob accepts the original digest `A5A21D` and rejects the edited payment `Pay Bob 2` with digest `764B33`. Then he accepts a different message with the same digest `8A84A7`. Try the [collision experiment](https://www.agamapoint.com/bitcoin/one-byte-toy/obt_lab.html#experiments) in the browser.
+
+For individual UTF-8 messages, run `lean --run example_ash24.lean "Pay Bob 3" "Pay Bob 2"`. The output is one six-digit digest per argument.
+
+### What Lean checks
+
+- **General proof.** A round can be undone for any state and any round constant. Each fixed block preserves distinctions between states. For two-byte messages, the first block distinguishes every input pair and both padding blocks are fixed. The theorem `two_bytes_injective` proves that equal digests imply equal input bytes in this domain.
+- **Concrete counterexample.** The three-byte strings `0A EC 4C` and `0D 24 44` both reach state `F1 CD 81` immediately after absorbing the second block. Both hash to `FC0089`. Lean also proves that the two digests give identical verification results for any public point and signature.
+- **Executable checks.** Running the test file additionally checks ten UTF-8 vectors, padding boundaries and signed messages. Running `lean test_ash24.lean` checks the proofs without executing the IO tests.
+
+Use `OBT.ASH24.hashBytes` for raw byte lists and `hashText` for UTF-8. The length field stores the low 16 bits of the original byte count. The [browser implementation](https://www.agamapoint.com/bitcoin/blog/js/obt_demo/ash24.js) also accepts raw JavaScript strings through a legacy conversion. Pass UTF-8 bytes for cross-language comparisons. For a worked example, see [the hash article](https://www.agamapoint.com/bitcoin/blog/202511hash.html) and [technical notes in Czech](../one-byte-toy/ash24_202612_cz.md).
+
+These proofs concern the Lean definitions. Agreement on test vectors does not establish equivalence for all inputs or cryptographic security.
 
 ## What the F17 QC example verifies
 

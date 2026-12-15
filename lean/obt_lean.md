@@ -149,4 +149,4 @@ The Lean signature stores `R` and `s`. The unused `r` field in the original form
 
 Current proofs do not establish general curve group laws, closure of addition for every valid point pair, or signing correctness for every key and hash. They also do not prove that the curve has exactly 252 points: the generator-cycle statements concern the implemented scalar calculation. There is no formal cryptographic security claim.
 
-ASH24 implementation, Toy32 addresses, mnemonic encoding, transactions, mining, consensus, and networking remain outside this Lean model. The educational lesson is to distinguish executable examples, finite exhaustive proofs, general symbolic proofs, and explicitly unproved properties.
+[ASH24](obt/ash24.lean) is implemented separately. The [payment example](example_ash24.lean) passes its digest to this ECC model. Toy32 addresses, mnemonic encoding, transactions, mining, consensus, and networking remain outside this Lean model. The educational lesson is to distinguish executable examples, finite exhaustive proofs, general symbolic proofs, and explicitly unproved properties.

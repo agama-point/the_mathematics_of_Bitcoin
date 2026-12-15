@@ -149,4 +149,4 @@ Podpis v Leanu ukládá `R` a `s`. Nepoužívané pole `r` z původního formát
 
 Současné důkazy nepokrývají obecné grupové zákony křivky, uzavřenost sčítání pro každou dvojici platných bodů ani správnost podepisování pro každý klíč a hash. Nedokazují ani přesný počet 252 bodů celé křivky: tvrzení o cyklu generátoru se týkají implementovaného výpočtu násobků. Nejde o formální záruku kryptografické bezpečnosti.
 
-Mimo tento model zůstávají implementace ASH24, adresy Toy32, mnemonic, transakce, těžba, konsensus a síťová komunikace. Ukázka učí rozlišovat spustitelné příklady, úplné důkazy nad konečným rozsahem, obecné symbolické důkazy a vlastnosti, které zatím dokázané nejsou.
+[ASH24](obt/ash24.lean) má samostatnou implementaci. [Ukázka platby](example_ash24.lean) předává vypočtený otisk do tohoto modelu ECC. Mimo model zůstávají adresy Toy32, mnemonic, transakce, těžba, konsensus a síťová komunikace. Ukázka učí rozlišovat spustitelné příklady, úplné důkazy nad konečným rozsahem, obecné symbolické důkazy a vlastnosti, které zatím dokázané nejsou.
