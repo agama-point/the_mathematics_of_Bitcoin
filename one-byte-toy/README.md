@@ -34,6 +34,14 @@ In the [interactive playground](https://www.agamapoint.com/bitcoin/one-byte-toy/
 
 For a surprise, [find a collision](https://www.agamapoint.com/bitcoin/one-byte-toy/obt_lab.html#experiments). Sign the first message and verify the second. This time Bob accepts a different message because both produce exactly the same 24-bit digest.
 
+## Check the experiments in Lean 4
+
+The [Lean examples](../lean/README.md#ash24-in-one-byte-toy) let you repeat Alice and Bob’s experiment offline. The [payment walkthrough](../lean/example_ash24.lean) prints the three state bytes after each block, then feeds the digest into the [ESS251 model](../lean/obt/ecc.lean).
+
+How long can a message be before two different inputs share a digest? The [ASH24 implementation and proofs](../lean/obt/ash24.lean) show that every pair of distinct two-byte messages has different digests. The [tests](../lean/test_ash24.lean) show exactly where two three-byte messages first reach the same state. Both end at `FC0089`.
+
+For the curve calculations behind the torus, see [OBT in Lean](../lean/obt_lean.md) and the [public key and signature examples](../lean/test_obt.lean).
+
 ## Explore the code on GitHub
 
 | Repository | What to explore |
