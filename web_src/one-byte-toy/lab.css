@@ -1,0 +1,47 @@
+.intro { padding: 48px 0 32px }
+.intro h1 { font: 500 clamp(54px,7vw,86px)/1 Arial; letter-spacing: -.055em; margin: 15px 0 }
+.intro em { font-family: Georgia,serif; color: var(--accent) }
+.intro nav, .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:16px 0 }
+.intro nav { margin-top:28px; gap:14px 28px }
+main a, summary { color:var(--accent); cursor:pointer }
+main a:hover, summary:hover { text-decoration:underline }
+section { border-top:1px solid var(--line); padding:36px 0 46px; }
+h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-.04em; font-weight:500; line-height:1.15; margin:10px 0 24px }
+p { max-width:68ch; color:var(--muted); margin:0 0 18px }
+.pair { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap:clamp(20px,4vw,60px); align-items:start }
+.plot, .panel { padding:clamp(12px,2vw,24px); background:var(--panel); border:1px solid var(--line) }
+.plot { background:radial-gradient(ellipse at 50% 40%,#1b2b39,#0b1118 75%); color:#f1f5fa }
+.plot .row { margin:8px 0 0; justify-content:center; font:14px monospace }
+.plot small { display:block; text-align:center; color:#b5c3cf; margin-top:12px }
+canvas { width:100%; height:clamp(260px,34vw,390px); touch-action:none; cursor:grab; display:block }
+#flat { object-fit:contain; cursor:default; touch-action:auto }
+[hidden] { display:none!important }
+label, small, summary { font-size:14px }
+.fields { display:grid; grid-template-columns:1fr 1fr 1.65fr; gap:12px }
+input { accent-color:var(--accent) }
+input:not([type=checkbox]) { font:16px monospace; color:var(--text); background:var(--panel); border:1px solid var(--line); padding:11px; display:block; width:100%; margin-top:6px; min-width:0 }
+input[type=range] { cursor:pointer; padding:0; height:30px }
+button { cursor:pointer; border:1px solid var(--line); color:var(--text); background:var(--panel); padding:9px 13px; font:14px/1.35 Arial; border-radius:4px }
+button:hover { border-color:var(--accent) }
+button:disabled { opacity:.5; cursor:default }
+.primary { background:var(--accent); color:var(--bg); font-weight:bold }
+output, pre { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.75 Consolas,monospace; margin:12px 0; max-height:340px; overflow:auto }
+output { color:var(--accent); font-size:17px }
+details { margin-top:16px }
+details p { font-size:15px; margin:12px 0 }
+.bits { display:grid; grid-template-columns:repeat(24,1fr); gap:2px; margin:10px 0 16px }
+.bits span { text-align:center; font:clamp(10px,1vw,14px)/2 monospace; background:var(--line) }
+.bits .changed { background:var(--accent); color:var(--bg) }
+.gold { color:#ffb14f } .green { color:#68e0a4 } .blue { color:#66d5ff }
+#verdict { padding:12px; border-left:4px solid currentColor; background:var(--panel) }
+#verdict[data-ok=true] { color:#58cd96 }
+#verdict[data-ok=false], #key-error { color:#f56d64 }
+html[data-theme=light] #verdict[data-ok=true] { color:#127748 }
+html[data-theme=light] #verdict[data-ok=false], html[data-theme=light] #key-error { color:#b3312c }
+@media(max-width:800px) { .pair { grid-template-columns:minmax(0,1fr) } canvas { height:clamp(240px,72vw,390px) } .intro nav { gap:8px 18px } }
+@media(max-width:420px) { .brand-mark { display:none } .topbar { gap:6px } nav { gap:8px } .fields { gap:6px } }
+main p, main small { overflow-wrap:anywhere }
+@media (max-width: 480px) {
+  .topbar { height:auto; flex-direction:column; padding:14px 0; gap:10px }
+  .topbar nav { width:100%; justify-content:space-between; gap:8px; flex-wrap:wrap }
+}

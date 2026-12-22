@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="title description">
+  <title id="title">One Byte Toy · Shor on F251</title>
+  <desc id="description">A rotating wireframe torus highlights G, 2G and 3G in sequence. Can you recover d from Q = dG?</desc>
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#153749"/><stop offset="1" stop-color="#08111c"/></radialGradient>
+    <radialGradient id="halo"><stop stop-color="#ffbf52" stop-opacity=".85"/><stop offset="1" stop-color="#ffa41a" stop-opacity="0"/></radialGradient>
+    <g id="dot"><ellipse rx="23" ry="38" fill="url(#halo)"/><ellipse rx="6" ry="10" fill="#ffb448" stroke="#fff1bc" stroke-width="2"/></g>
+  </defs>
+  <style>
+    text { font-family:Consolas,monospace; fill:#c1deea }
+    .spin { animation:turn 9s linear infinite }
+    .step { animation:jump 9s infinite; opacity:.2 }
+    .second { animation-delay:-6s }
+    .third { animation-delay:-3s }
+    @keyframes turn { to { transform:rotate(360deg) } }
+    @keyframes jump { 0%,28% { opacity:1 } 33%,95% { opacity:.2 } 100% { opacity:1 } }
+    @media (prefers-reduced-motion:reduce) { .spin,.step { animation:none } .step { opacity:1 } }
+  </style>
+  <rect width="640" height="400" rx="18" fill="url(#sky)"/>
+  <g font-size="16" letter-spacing="2">
+    <text x="28" y="34" fill="#89dcff">ONE BYTE TOY</text>
+    <text x="610" y="34" text-anchor="end">F251</text>
+  </g>
+  <!-- Orthographic projection. Each latitude is a rotating circle at its own height. -->
+  <g id="torus" transform="translate(320 184) rotate(-12) scale(.93)">
+    <g fill="none" stroke="#60d9ff">
+      <g transform="translate(0 44.00) scale(1 .6)" opacity="0.22">
+        <circle r="151.00" stroke-width=".85"/>
+        <circle class="spin" r="151.00" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 43.15) scale(1 .6)" opacity="0.23">
+        <circle r="161.73" stroke-width=".85"/>
+        <circle class="spin" r="161.73" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 43.15) scale(1 .6)" opacity="0.23">
+        <circle r="140.27" stroke-width=".85"/>
+        <circle class="spin" r="140.27" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 40.65) scale(1 .6)" opacity="0.24">
+        <circle r="172.05" stroke-width=".85"/>
+        <circle class="spin" r="172.05" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 40.65) scale(1 .6)" opacity="0.24">
+        <circle r="129.95" stroke-width=".85"/>
+        <circle class="spin" r="129.95" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 36.58) scale(1 .6)" opacity="0.27">
+        <circle r="181.56" stroke-width=".85"/>
+        <circle class="spin" r="181.56" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 36.58) scale(1 .6)" opacity="0.27">
+        <circle r="120.44" stroke-width=".85"/>
+        <circle class="spin" r="120.44" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 31.11) scale(1 .6)" opacity="0.31">
+        <circle r="189.89" stroke-width=".85"/>
+        <circle class="spin" r="189.89" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 31.11) scale(1 .6)" opacity="0.31">
+        <circle r="112.11" stroke-width=".85"/>
+        <circle class="spin" r="112.11" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 24.45) scale(1 .6)" opacity="0.35">
+        <circle r="196.73" stroke-width=".85"/>
+        <circle class="spin" r="196.73" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 24.45) scale(1 .6)" opacity="0.35">
+        <circle r="105.27" stroke-width=".85"/>
+        <circle class="spin" r="105.27" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 16.84) scale(1 .6)" opacity="0.41">
+        <circle r="201.81" stroke-width=".85"/>
+        <circle class="spin" r="201.81" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 16.84) scale(1 .6)" opacity="0.41">
+        <circle r="100.19" stroke-width=".85"/>
+        <circle class="spin" r="100.19" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 8.58) scale(1 .6)" opacity="0.46">
+        <circle r="204.94" stroke-width=".85"/>
+        <circle class="spin" r="204.94" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 8.58) scale(1 .6)" opacity="0.46">
+        <circle r="97.06" stroke-width=".85"/>
+        <circle class="spin" r="97.06" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 0.00) scale(1 .6)" opacity="0.52">
+        <circle r="206.00" stroke-width=".85"/>
+        <circle class="spin" r="206.00" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -0.00) scale(1 .6)" opacity="0.52">
+        <circle r="96.00" stroke-width=".85"/>
+        <circle class="spin" r="96.00" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -8.58) scale(1 .6)" opacity="0.58">
+        <circle r="204.94" stroke-width=".85"/>
+        <circle class="spin" r="204.94" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -8.58) scale(1 .6)" opacity="0.58">
+        <circle r="97.06" stroke-width=".85"/>
+        <circle class="spin" r="97.06" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -16.84) scale(1 .6)" opacity="0.63">
+        <circle r="201.81" stroke-width=".85"/>
+        <circle class="spin" r="201.81" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -16.84) scale(1 .6)" opacity="0.63">
+        <circle r="100.19" stroke-width=".85"/>
+        <circle class="spin" r="100.19" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -24.45) scale(1 .6)" opacity="0.69">
+        <circle r="196.73" stroke-width=".85"/>
+        <circle class="spin" r="196.73" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -24.45) scale(1 .6)" opacity="0.69">
+        <circle r="105.27" stroke-width=".85"/>
+        <circle class="spin" r="105.27" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -31.11) scale(1 .6)" opacity="0.73">
+        <circle r="189.89" stroke-width=".85"/>
+        <circle class="spin" r="189.89" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -31.11) scale(1 .6)" opacity="0.73">
+        <circle r="112.11" stroke-width=".85"/>
+        <circle class="spin" r="112.11" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -36.58) scale(1 .6)" opacity="0.77">
+        <circle r="181.56" stroke-width=".85"/>
+        <circle class="spin" r="181.56" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -36.58) scale(1 .6)" opacity="0.77">
+        <circle r="120.44" stroke-width=".85"/>
+        <circle class="spin" r="120.44" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -40.65) scale(1 .6)" opacity="0.80">
+        <circle r="172.05" stroke-width=".85"/>
+        <circle class="spin" r="172.05" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -40.65) scale(1 .6)" opacity="0.80">
+        <circle r="129.95" stroke-width=".85"/>
+        <circle class="spin" r="129.95" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -43.15) scale(1 .6)" opacity="0.81">
+        <circle r="161.73" stroke-width=".85"/>
+        <circle class="spin" r="161.73" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -43.15) scale(1 .6)" opacity="0.81">
+        <circle r="140.27" stroke-width=".85"/>
+        <circle class="spin" r="140.27" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+      <g transform="translate(0 -44.00) scale(1 .6)" opacity="0.82">
+        <circle r="151.00" stroke-width=".85"/>
+        <circle class="spin" r="151.00" pathLength="480" stroke-dasharray=".65 9.35" stroke-width="3.6"/>
+      </g>
+    </g>
+    <!-- Points use the same x/251 and y/251 angles as the OBT playground. -->
+    <g transform="translate(0 -41.60) scale(1 .6)">
+      <g class="spin"><use class="step first" href="#dot" x="128.94" y="32.97"/></g>
+    </g>
+    <g transform="translate(0 -17.16) scale(1 .6)">
+      <g class="spin"><use class="step second" href="#dot" x="63.27" y="-191.46"/></g>
+    </g>
+    <g transform="translate(0 19.66) scale(1 .6)">
+      <g class="spin"><use class="step third" href="#dot" x="52.72" y="87.07"/></g>
+    </g>
+  </g>
+  <g id="sequence" font-size="16" text-anchor="middle" style="fill:#ffbd62">
+    <text class="step first" x="125" y="350" style="fill:inherit">G (10, 76)</text>
+    <text class="step second" x="320" y="350" style="fill:inherit">2G (201, 16)</text>
+    <text class="step third" x="515" y="350" style="fill:inherit">3G (41, 144)</text>
+  </g>
+  <a href="qc-shor8.html" aria-label="Open Shor on F251">
+    <rect x="150" y="361" width="340" height="35" rx="8" fill="#133249"/>
+    <text x="320" y="385" text-anchor="middle" font-size="18" style="fill:#8ee4ff">Q = dG · Try Shor on F251 →</text>
+  </a>
+</svg>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What Zhang and Kiltz claim about elliptic curves, what quantum experiments demonstrate and how Bitcoin’s proposed Waystone upgrade would change wallet choices.">
+    <meta name="color-scheme" content="dark light">
+    <title>Quantum, AI and Bitcoin: read the theorem before the panic. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="js/vendor/katex/katex.min.css">
+    <script src="js/vendor/katex/katex.min.js" defer></script>
+    <script src="js/vendor/katex/auto-render.min.js" defer></script>
+    <script src="js/md_math.js?v=20261207" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=legend1">
+    <style>
+      #reading .links { display:grid; gap:24px; font-size:16px }
+      #reading .links { grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)) }
+      #reading .links h3 { margin:0 0 14px; font-size:18px }
+      #reading .links a { display:block; padding:8px 0; border-top:1px solid var(--line); line-height:1.45 }
+      #reading .difficulty span, #reading .links a[aria-describedby] { display:flex; gap:9px; align-items:baseline }
+      #reading .difficulty span::before, #reading .links a[aria-describedby]::before {
+        content:""; flex:none; width:.6em; height:.6em; border-radius:50%; background:var(--dot);
+      }
+      #reading #intro, #reading [aria-describedby="intro"] { --dot:#42b87a }
+      #reading #neutral, #reading [aria-describedby="neutral"] { --dot:#93989f }
+      #reading #advanced, #reading [aria-describedby="advanced"] { --dot:#ef5656 }
+      #reading .links a { color:var(--text); border-bottom:0 }
+      #reading .links a:hover { color:var(--accent) }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-12">December 2026</time><span>·</span><span class="tag">Cryptography &amp; perspective</span>
+            </div>
+            <h1>Quantum, AI and Bitcoin: read the theorem before the <em style="font-family:Georgia,serif;font-weight:400;color:var(--accent)">panic</em>.</h1>
+            <p class="deck">
+              A result can concern Bitcoin’s exact mathematical problem and still leave a practical question unanswered. What can anyone demonstrate with a real key?
+            </p>
+            <div class="meta">AGAMAPOINT <span>·</span> 10–20 min read</div>
+          </header>
+          <div class="article-image image-portrait">
+            <img src="./img/honeyb02.png" alt="Orange Bitcoin honey-badger artwork showing a badger facing a cobra beneath the words Honey Badger Doesn’t Care." width="1159" height="1358">
+            <p class="image-caption">The honey badger can keep its attitude. We still have to check the mathematics.</p>
+          </div>
+          <div class="prose" data-math>
+            <p>
+              A <a href="202312qt.html">quantum experiment</a>, a proof about prime numbers and a faster algorithm for <a href="202612ecc.html">elliptic curves</a> can all make headlines about Bitcoin. Only some address the problem its signatures rely on.
+            </p>
+            <p>
+              Zhang and Kiltz address that problem directly. It is called the elliptic curve discrete logarithm problem (ECDLP). The questions here are whether their arguments hold up under review and whether the methods save work at Bitcoin’s key size. A headline about a different mathematical problem needs an additional explanation of how it connects to Bitcoin.
+            </p>
+            <h2 id="headline-map">From headline to consequence</h2>
+              <div class="article-table" role="region" tabindex="0" aria-label="Claims and their actual cryptographic implications">
+                <table>
+                  <thead><tr><th scope="col">Headline</th><th scope="col">What to establish</th><th scope="col">What does not follow automatically</th></tr></thead>
+                  <tbody>
+                    <tr><td><a href="#curves-lattices">Zhang and Kiltz claim faster classical ECDLP algorithms</a></td><td>Independent review and the cost at 256 bits</td><td>Practical recovery of Bitcoin private keys</td></tr>
+                    <tr><td>A tiny elliptic-curve key was recovered</td><td>Oracle inputs, noise controls and the quantum contribution</td><td>A working attack on Bitcoin’s curve</td></tr>
+                    <tr><td><a href="20261211bn254.html">A BN254 pairing-based attack estimate improved</a></td><td>Exact target, cost units, success probability, memory and full-run feasibility</td><td>A demonstrated break of secp256k1, or a refutation of undisclosed findings</td></tr>
+                    <tr><td>A structured-lattice algorithm improved</td><td>Applicable schemes, parameter scaling and concrete costs</td><td>A break of secp256k1 or deployed post-quantum standards</td></tr>
+                    <tr><td><a href="#ai-mathematics">Formal checks of the Riemann hypothesis (RH)</a></td><td>Which statements and axioms were checked, and what humans have reviewed</td><td>A fast method for factoring or recovering Bitcoin keys</td></tr>
+                    <tr><td><a href="https://github.com/anthropics/formal-math/blob/main/vp-vnp/README.md">Reported separation of algebraic complexity classes VP and VNP</a></td><td>The algebraic computation model and proof status</td><td>P ≠ NP, or a proof that Bitcoin is secure</td></tr>
+                    <tr><td><a href="https://github.com/anthropics/formal-math/blob/main/eth/README.md">Reported refutation of the Exponential Time Hypothesis (ETH)</a></td><td>The actual subexponential bound and input model</td><td>P = NP or a fast deployed attack</td></tr>
+                    <tr><td>P = NP, hypothetically</td><td>A valid proof, effective algorithms and their costs</td><td>Immediate practical speed, or consequences limited to special cases</td></tr>
+                    <tr><td><a href="#ai-swarm-edit">AI agents report software bugs</a></td><td>Reproduction, duplicates and confirmed defects</td><td>A failure of Bitcoin’s cryptography</td></tr>
+                    <tr><td><a href="#upgrade-edit-heading">Waystone upgrade proposed</a></td><td>Specification, review and consensus</td><td>Activation or a cryptographic emergency</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            <nav class="article-contents" aria-label="Article topics" style="display: block">
+              <strong>Topics</strong>
+              <p style="margin: 1em 0 0"><strong>I. The quantum threat</strong></p>
+              <ol start="1">
+                <li><a href="#quantum">Quantum experiments and the evidence they provide</a></li>
+                <li><a href="#online-ecdlp">Parallel Shor and the three clocks of quantum computing</a></li>
+                <li><a href="#curves-lattices">Zhang, Kiltz and Bitcoin’s elliptic curve</a></li>
+              </ol>
+              <p style="margin: 1em 0 0"><strong>II. Mathematics, AI and software verification</strong></p>
+              <ol start="4">
+                <li><a href="#bn254">BN254 and the limits of comparison</a></li>
+                <li><a href="#ai-mathematics">AI proofs, Riemann and computational complexity</a></li>
+                <li><a href="#ai-swarm-edit">What can AI audit swarms actually demonstrate?</a></li>
+              </ol>
+              <p style="margin: 1em 0 0"><strong>III. From FUD to reality</strong></p>
+              <ol start="7">
+                <li><a href="#consequences">How to evaluate a cryptographic headline</a></li>
+                <li><a href="#bitcoin-mathematics">Why Bitcoin still needs mathematics</a></li>
+                <li><a href="#migration">What would materially change the assessment?</a></li>
+              </ol>
+              <p style="margin: 1em 0 0"><strong>IV. The future of Bitcoin</strong></p>
+              <ol start="10">
+                <li><a href="#upgrade-edit-heading">Waystone and Bitcoin’s migration options</a></li>
+                <li><a href="#szabo-edit">Nick Szabo on upgrading Bitcoin under pressure</a></li>
+                <li><a href="#quantum-resistance-cost">The cost of quantum resistance – can Bitcoin still scale?</a></li>
+              </ol>
+            </nav>
+            <section aria-labelledby="part-1">
+              <h2 id="part-1">I. The quantum threat</h2>
+              <h3 id="quantum">1. Quantum experiments and the evidence they provide</h3>
+              <p id="crqc">Shor’s algorithm can recover a private key from a public point in principle. A processor’s qubit count alone cannot tell us whether it can finish the job. See <a href="quantum-world.html#crqc">how logical qubits, error correction and gate counts shape the estimates</a>.</p>
+              <p>One useful control for a tiny-key experiment is to replace the quantum output with random bits and keep the classical checks. In <a href="https://github.com/yuvadm/quantumslop/blob/25ad2e76ae58baa96f6219742459407db9dd17f5/URANDOM_DEMO.md">Yuval Adam’s test</a>, the keys still turned up. The <a href="quantum-world.html#small-experiments">small-curve examples</a> explain how a correct answer can leave the quantum contribution in doubt.</p>
+              <p>For Bitcoin, the clock starts when the public key becomes visible. A Taproot output reveals its output key immediately. A fresh P2WPKH output can keep it hidden until spending. <a href="quantum-world.html#public-key-exposure">Key reuse and wallet disclosures</a> can change that timeline.</p>
+              <aside class="callout" aria-labelledby="online-ecdlp-heading" id="online-ecdlp">
+                <h3 id="online-ecdlp-heading">2. Parallel Shor and the three clocks of quantum computing</h3>
+                <p>An <a href="https://arxiv.org/abs/2612.13694">8 December preprint by Khattar, Zalcman, Ekerå, Babbush and Gidney</a> models parallel Shor attacks on secp256k1. With demanding fault-tolerant, fast-clock superconducting assumptions and machines primed before the target key appears, the post-key phase takes about <strong>21 seconds</strong> using at most <strong>13 quantum-networked or 37 classically coordinated quantum machines</strong>. This is a resource model, not a demonstrated attack, a classical break, or evidence that such hardware exists.</p>
+                <p>Hiding a key until spending helps against <strong>long exposure</strong>, but cannot alone eliminate an <strong>on-spend quantum race</strong> after mempool disclosure.</p>
+              </aside>
+              <p id="satoshi-clock">For early pay-to-public-key (P2PK) outputs the public key was visible from the start. The model allows the prepared state to be reused. How long an experiment takes to develop, how quickly one run finishes and how many results a fleet can sustain are three different questions. <a href="2026sncoins.html">Satoshi’s coins and the three clocks of quantum computing</a> compares two illustrative schedules and explains why neither gives holders a deadline.</p>
+              <h3 id="curves-lattices">3. Zhang, Kiltz and Bitcoin’s elliptic curve</h3>
+              <p>Bitcoin uses secp256k1. Switching to secp256r1 (P-256) would leave the same underlying problem in place. A sufficiently powerful quantum computer could threaten both curves.</p>
+              <p id="zhang-ecdlp"><a href="https://www.kaiyizhang.com/articles/discrete-logarithms.html">Kaiyi Zhang</a> reports a classical algorithm for general elliptic curves. <span id="kiltz-ecdlp"><a href="https://hexagonmath.org/pdf/2612.03048v1">Eike Kiltz</a> claims a further improvement from <em>L<sub>q</sub>[1/2, √12]</em> to <em>L<sub>q</sub>[1/2, 2]</em>.</span> These expressions describe how the work grows with the field size. Neither paper demonstrates practical Bitcoin key recovery. The <a href="#migration">scope of mathematical lower bounds</a> matters when judging such claims.</p>
+              <p>How can a faster algorithm still lose at 256 bits? A <a href="202612ecc.html#galactic-algorithm"><em>galactic algorithm</em></a> only pulls ahead at sizes far beyond practical use. Our <a href="202612ecc.html#ecdlp-december">k1/r1 guide</a> explains why that distinction matters for the December papers.</p>
+              <p>Results on structured lattices concern a different problem. The <a href="quantum-world.html#structured-lattices">CIRG assessment</a> found no practical break of deployed parameters for the ML-KEM key encapsulation and ML-DSA signature standards.</p>
+              <p>Try <a href="../one-byte-toy/index.html#k=3">three jumps in One Byte Toy</a>, then explore <a href="https://ecdlp.live/algorithms">ECDLP.live’s visual guide</a>. For evidence of completed challenges, see <a href="20261211apok.html#ecdlp-live">how to read the results</a>.</p>
+            </section>
+            <section aria-labelledby="part-2">
+              <h2 id="part-2">II. Mathematics, AI and software verification</h2>
+              <aside class="callout" aria-labelledby="bn254-edit-heading" id="bn254">
+                <h3 id="bn254-edit-heading">4. BN254 and the limits of comparison</h3>
+                <p>The December debate also concerns <strong>BN254, a pairing-friendly elliptic curve</strong>. A pairing can transfer its elliptic-curve discrete logarithm problem into a multiplicative subgroup of an extension field, where NFS/STNFS methods provide an additional classical attack route. This is separate from the structured-lattice result discussed above and does not automatically transfer to Bitcoin’s secp256k1.</p>
+                <p>Our dedicated analysis, <a href="20261211bn254.html"><em>BN254 is not Bitcoin: unpacking the claimed cryptographic break</em></a>, examines MORFMOD’s rebuttal alongside the <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning">Ethereum Foundation’s BN254 warning</a> and the <a href="https://opencryptology.org/2026/2831.pdf"><em>Twisted Towers</em> cost model</a>. It includes a diagram of the two attack routes and distinguishes nominal security bits, machine instructions, memory requirements and demonstrated key recovery.</p>
+                <p>The consistent conclusion is limited: <strong>an STNFS result for BN254 is not a demonstrated break of Bitcoin’s signatures</strong>. Equally, a reassuring BN254 estimate does not disprove undisclosed findings or establish that post-quantum migration is unnecessary. The <a href="https://www.anthropic.com/news/joint-statement-cryptography">5 December joint statement</a> names no curve or algorithm and separates its findings from the public lattice papers. Treat the warning, the published cost model and the rebuttal as distinct evidence.</p>
+              </aside>
+              <h3 id="ai-mathematics">5. AI proofs, Riemann and computational complexity</h3>
+              <p><a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland at MIT</a> ran independent checks of a Lean proof of the Riemann hypothesis. The checks passed for the formal statements under the listed axioms. The <a href="https://www.claymath.org/news/millennium-prize-problems-update/">Clay Mathematics Institute’s update</a> describes the work still needed for human understanding and announces no prize award. The result gives no direct method for recovering Bitcoin keys.</p>
+              <p>A reported separation of <strong>VP and VNP</strong> concerns algebraic computation. The <a href="https://github.com/anthropics/formal-math/blob/main/vp-vnp/README.md">authors’ repository</a> says no human mathematician had checked the proof at the time of writing. The general <strong>P versus NP</strong> question remains open. Even a proof of P ≠ NP would leave us asking how hard it is to solve the particular problems Bitcoin relies on.</p>
+              <p>How does checking a seating plan differ from finding one? <a href="2026aim.html">AI and mathematics: what changes for Bitcoin?</a> follows that distinction through P versus NP, the Exponential Time Hypothesis (ETH) and bounded-error quantum polynomial time (BQP), then ends with a puzzle about a spinning fluid.</p>
+              <aside class="callout callout-edit" id="ai-research" aria-labelledby="ai-research-heading">
+                <p class="callout-label">EDIT · <time datetime="2026-12">December 2026</time></p>
+                <h4 id="ai-research-heading">What does the 45% figure mean for Bitcoin?</h4>
+                <p><a href="https://x.com/Raullen/status/2135176565818568876">Raullen reports</a> that his team screened 16,321 publications from August to December 2026 and identified 578 papers on cryptanalysis. Within the elliptic-curve subset, the team classified 45% of papers as involving AI.</p>
+                <p><strong>That percentage measures research activity.</strong> It tells us neither how many results held up under review nor how close anyone came to recovering a Bitcoin key. <a href="2026aim.html#ai-paper-counts">How should we read these numbers?</a></p>
+              </aside>
+              <aside class="callout" aria-labelledby="ai-swarm-edit-heading" id="ai-swarm-edit">
+                <h3 id="ai-swarm-edit-heading">6. What can AI audit swarms actually demonstrate?</h3>
+                <figure style="margin:20px 0">
+                  <a href="https://x.com/evoskuil/status/2132294904336527591" aria-label="Read Eric Voskuil’s commentary on the AI audit swarm"><img src="img/btc26ai.png" alt="Frame from Rob Hamilton’s SHRINCS review swarm demo, showing agent activity, review categories and merged-item counters" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto"></a>
+                  <figcaption class="source-note">AI agents reviewing SHRINCS, a proposed hash-based signature scheme. The counters alone cannot tell us how many distinct defects reviewers confirmed.</figcaption>
+                </figure>
+                <p><a href="https://x.com/evoskuil/status/2132294904336527591">Eric Voskuil’s 14 December post</a> offers a sceptical counterpoint to enthusiasm about AI agents testing Bitcoin-related code. He reads the apparent accumulation of bugs in the shared demonstration as a picture of a software project approaching failure, rather than evidence that more agents automatically mean more security.</p>
+                <p>In the replies, Rob Hamilton attributes the prototype’s instability to a 24-hour build, concurrent agents and GitHub constraints. The clip alone cannot distinguish infrastructure failures, duplicate reports and confirmed code defects. AI can help investigate quantum-resistant designs; its findings still need reproduction, triage and independent review. This is a caution about interpreting an audit demonstration, not evidence that Bitcoin’s cryptography has been broken.</p>
+              </aside>
+            </section>
+            <section aria-labelledby="part-3">
+              <h2 id="part-3">III. From FUD to reality</h2>
+              <h3 id="consequences">7. How to evaluate a cryptographic headline</h3>
+              <p>Start with the <a href="#headline-map">comparison table</a>. Pick a claim and write down what would change your mind. For a small quantum experiment, ask whether random input passes the same checks. For an algorithm, ask what independent reviewers have verified and which key sizes anyone has tested. For an upgrade, check which rules nodes actually enforce.</p>
+              <h3 id="bitcoin-mathematics">8. Why Bitcoin still needs mathematics</h3>
+              <p>
+                FUD bundles fear, uncertainty and doubt. Some uncertainty is justified: research is moving quickly, and nobody has a theorem guaranteeing that today’s cryptographic assumptions will survive every future idea. The mistake is to turn that uncertainty into a specific claim of practical failure without the intervening evidence—or into a guarantee that failure is impossible because the previous scare was exaggerated.
+              </p>
+              <p>
+                Follow the object, the model and the cost. Ask whether the report concerns a real public key, a pre-labelled toy group, a lattice problem, a theorem about zeros, or a complexity-class separation. Then ask which additional argument turns that result into the attack being claimed. Often that missing argument is precisely where the headline has outrun the research.
+              </p>
+              <p>
+                For a calmer route through the details, start with <a href="202602qc56.html">the experiment review</a>, revisit <a href="202612hb.html">the honey-badger perspective</a>, and work through <a href="202601shf17.html">the concrete Shor calculation</a>. <a href="202611mb.html"><em>Matematika Bitcoinu</em></a> offers the broader foundations. Study Bitcoin—not to acquire a slogan against every frightening result, but to recognise which results should actually change your mind.
+              </p>
+              <h3 id="migration">9. What would materially change the assessment?</h3>
+              <p>
+                A compelling cryptanalytic report identifies a precise target, starts from realistic public information, accounts for preprocessing, and produces reproducible results with meaningful controls. It specifies computation and memory rather than relying on an algorithm’s name. For quantum hardware, it distinguishes physical from logical resources and demonstrates that substituting noise does not explain the claimed signal. For a formal theorem, it states what was proved and how that statement connects to the proposed attack.
+              </p>
+              <p>
+                AI-assisted mathematics deserves neither automatic dismissal nor exemption from those standards. Faster discovery can shorten the time between a theoretical idea and a useful algorithm. It can also generate more convincing explanations of results whose assumptions have not been understood. Publication, proof checking, independent analysis and concrete cryptanalysis are complementary pieces of the assessment.
+              </p>
+              <p>
+                <a href="https://x.com/n1ckler/status/2130680475710550502">Jonas Nick revisited his own assessment</a> after his October SHRINCS talk in Lugano. He no longer considers it very unlikely that AI could find a practical attack on secp256k1. He gave no probability or timetable and reported no such attack. His recommendation was to start building consensus now, while leaving time for careful review before any soft fork.
+              </p>
+              <p>
+                <a href="https://x.com/adam3us/status/2132070524117295585">Adam Back raised a related possibility on 13 December</a>. AI might also help mathematicians prove lower bounds on the work needed to attack elliptic curves. The scope of such a proof matters. A bound that covers only algorithms treating the curve as an abstract group leaves open what an attacker could do with its specific equations. Back’s <a href="20261211upg.html#back-upgrade">case for preparing P-521 and SHRINCS together</a> does not depend on getting that proof first.
+              </p>
+              <p id="p521-lean">
+                <strong>Formal verification is already entering the Bitcoin upgrade debate.</strong> On <time datetime="2026-12-16">16 December 2026</time>, Olaoluwa Osuntokun <a href="https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723">described his work on libp521</a>, an experimental library that adapts BIP 32 key derivation, BIP 340 Schnorr signatures and MuSig2 to P-521.
+              </p>
+              <p>
+                Osuntokun used Lean 4 to check the mathematics behind the group operations and tested the Go implementation against executable specifications. That distinction matters. A proof can establish that a formula is correct while the code that implements it still contains a bug.
+              </p>
+              <p>
+                Developers can already compare independent implementations and check the assumptions behind a proposed replacement. Our <a href="202611pqbip.html#shrincs-review">SHRINCS review</a> looks at the draft security proof and what it leaves for wallet developers to solve. For a look at how quantum risk varies by Bitcoin address, see <a href="https://quantumrekt.com/">QuantumRekt</a>.
+              </p>
+              <p>
+                Bitcoin’s response to a credible signature threat would require technical design and coordination, not simply changing a curve name. Our <a href="202611pqbip.html">post-quantum proposal overview</a> separates output designs, exposure analysis, signature choices and migration debates. A proposal is not an activated protection; rejecting an overblown headline is not a substitute for doing that work.
+              </p>
+              <p>
+                Mathematical diversity includes hash-based signatures: <a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205</a> standardises SLH-DSA, based on SPHINCS+, using different assumptions from lattice signatures. That makes it relevant to alternatives research, not an already activated Bitcoin replacement. Signature sizes, verification costs and consensus changes still have to be evaluated for the intended use.
+              </p>
+            </section>
+            <section aria-labelledby="part-4">
+              <h2 id="part-4">IV. The future of Bitcoin</h2>
+              <aside class="callout" aria-labelledby="upgrade-edit-heading">
+                <h3 id="upgrade-edit-heading">10. Waystone and Bitcoin’s migration options</h3>
+                <p>In the <a href="20261211upg.html#tripwire">original design</a>, Tripwire was a proposed trigger for disabling certain spending paths that rely on the larger P-521 elliptic curve. <a href="20261211upg.html#waystone">Waystone</a>, the revised Bitcoin upgrade proposal, drops that trigger. Wallets could choose P-521 alone without adding a backup path using <a href="202611pqbip.html#shrincs-submission">SHRINCS</a>. If confidence in P-521 fell, owners would have to move their coins while it still protected them. Neither proposal has changed Bitcoin’s rules.</p>
+                <div class="article-table" role="region" tabindex="0" aria-label="December 2026 timeline">
+                  <table>
+                    <caption>December 2026 · Bitcoin proposals and classical cryptography</caption>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">7 Dec</th><td><a href="20261211upg.html#tree">Original upgrade design</a> published</td></tr>
+                      <tr><th scope="row">10 Dec</th><td><a href="202611pqbip.html#shrincs-submission">SHRINCS submitted</a> for BIP review</td></tr>
+                      <tr><th scope="row">15 Dec</th><td><a href="202612ecc.html#zhang-ecdlp">Zhang</a> announces a classical ECDLP result</td></tr>
+                      <tr><th scope="row">16 Dec</th><td><a href="202612ecc.html#kiltz-ecdlp">Kiltz</a> claims an improved asymptotic bound</td></tr>
+                      <tr><th scope="row">17 Dec</th><td>Wuille presents <a href="20261211upg.html#waystone">Waystone</a></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </aside>
+              <p><a href="202612gold.html#golditree-224">Golditree</a> is a separate proposal for hiding spending scripts. Its “224-bit” headline refers to an estimate of classical security for the Decaf448 group.</p>
+              <p>Practical Quantum-Safe Bitcoin (PQSB) explores experimental spending paths under existing rules. Our <a href="202611pqbip.html#pqsb-mainnet">review of the transaction tracker</a> explains what it counts and the limits of those claims.</p>
+              <aside class="callout" id="szabo-edit" aria-labelledby="szabo-edit-heading">
+                <h3 id="szabo-edit-heading">11. Nick Szabo on upgrading Bitcoin under pressure</h3>
+                <p>Samson Mow, Alex Bragin and Nick Szabo published <a href="https://jan3.com/blog/bitcoin-and-the-cryptography-transition-where-jan3-stands"><cite>Bitcoin and the Cryptography Transition: Where JAN3 Stands</cite></a>. In the section “Where JAN3 Stands”, Szabo explains how he would weigh reports of a breakthrough.</p>
+                <blockquote cite="https://jan3.com/blog/bitcoin-and-the-cryptography-transition-where-jan3-stands">
+                  <p>“Upgrades to Bitcoin should be based on known technical facts, not on unverified reports, however authoritative their sources might sound. Panic is not a healthy upgrade environment.”</p>
+                </blockquote>
+                <p>— <strong>Nick Szabo</strong>, Chief Scientist, JAN3</p>
+                <p>Preparing for a possible cryptographic breakthrough takes time. We can investigate post-quantum signatures, test migration strategies and scrutinise proposed consensus changes today. Every claim that someone has already broken Bitcoin’s cryptography in practice still deserves independent verification.</p>
+                <p><strong>Preparation and scepticism are entirely compatible.</strong></p>
+              </aside>
+              <h3 id="quantum-resistance-cost">12. The cost of quantum resistance – can Bitcoin still scale?</h3>
+              <p>Consider spending a small output worth 5,000 satoshis. At 4 satoshis per virtual byte (sat/vB), a 250 vB transaction costs 1,000 satoshis. Double its size at the same rate and the fee consumes 40% of the output. At 10 sat/vB the fee would consume it all.</p>
+              <div class="article-table" role="region" tabindex="0" aria-label="Illustrative fees and capacity">
+                <table>
+                  <caption>Illustrative transaction sizes at two fee rates</caption>
+                  <thead><tr><th scope="col">Size</th><th scope="col">4 sat/vB</th><th scope="col">10 sat/vB</th><th scope="col">Relative capacity</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">250 vB</th><td>1,000 sat</td><td>2,500 sat</td><td>100%</td></tr>
+                    <tr><th scope="row">500 vB</th><td>2,000 sat</td><td>5,000 sat</td><td>50%</td></tr>
+                    <tr><th scope="row">1,000 vB</th><td>4,000 sat</td><td>10,000 sat</td><td>25%</td></tr>
+                    <tr><th scope="row">1,500 vB</th><td>6,000 sat</td><td>15,000 sat</td><td>16.7%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each row assumes the same block weight budget and transactions of uniform size. Under <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki">Bitcoin’s witness accounting</a>, a base byte weighs four units and a witness byte weighs one. Divide total weight by four and round up to get virtual bytes.</p>
+              <p>For scale, a <a href="202611pqbip.html#shrincs-submission">5,777-byte stateless SHRINCS signature</a> carried in witness data would contribute about 1,444 vB by itself. A full transaction also needs inputs, outputs and other data. The rows illustrate sensitivity to size without assuming a particular wallet design.</p>
+              <p>If demand exceeds capacity, users competing for confirmation may bid up fee rates too. Our <a href="2026pqb.html">QSI example</a> combines capacity relative to demand with payment affordability in a proposed score. It cannot predict that bidding.</p>
+              <p><strong>For self-custody, the test is whether owners can still afford to spend small outputs after migration.</strong></p>
+            </section>
+            <section aria-labelledby="obt-shor">
+              <h2 id="obt-shor">Shor’s algorithm on a one-byte curve</h2>
+              <p>For several years we’ve been studying what quantum computing could mean for Bitcoin. We built <a href="../one-byte-toy/index.html">One Byte Toy (OBT)</a> so readers could check the mathematics for themselves. On our small curve, each coordinate fits in a single byte. You can follow a calculation point by point.</p>
+              <figure style="margin: 24px 0">
+                <a href="../one-byte-toy/qc-shor8.html" style="display:block; border:0"><img src="img/shor8.png" alt="Open the interactive Shor on F251 demonstration" width="1009" height="798" loading="lazy" style="display:block; width:100%; height:auto"></a>
+                <figcaption class="source-note" style="margin-top:12px"><a href="../one-byte-toy/qc-shor8.html">Try Shor on F251</a>. Choose a public key and follow the repeating pattern in the points. This classical simulation shows how a Fourier sample can reveal the toy private key.</figcaption>
+              </figure>
+              <p class="source-note">Explore the curve and public key examples in <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy on GitHub</a>.</p>
+            </section>
+            <section id="reading" aria-labelledby="reading-heading">
+              <h2 id="reading-heading">Further reading</h2>
+            <div class="difficulty legend-box">
+              <div><strong>Reading difficulty</strong>:</div>
+              <span id="intro">Easy introduction</span>
+              <span id="neutral">Neutral</span>
+              <span id="advanced">Most demanding</span>
+            </div>
+            <div class="links">
+              <div>
+                <h3>Bitcoin’s origins &amp; foundations</h3>
+                <a aria-describedby="intro" title="Easy introduction" href="satoshi-nakamoto.html">Who is Satoshi Nakamoto?</a>
+                <a aria-describedby="intro" title="Easy introduction" href="202611mb.html">The mathematics of Bitcoin · our Czech book</a>
+                <a aria-describedby="intro" title="Easy introduction" href="202605mb1.html">The first edition and its companion materials</a>
+                <a aria-describedby="neutral" title="Neutral" href="202301core.html">Reading Bitcoin’s earliest source code</a>
+              </div>
+              <div>
+                <h3>Randomness, hashes &amp; proofs</h3>
+                <a aria-describedby="intro" title="Easy introduction" href="202307poc.html">Proof of Cat · where randomness comes from</a>
+                <a aria-describedby="neutral" title="Neutral" href="202511hash.html">ASH24 · flip one bit and trace the hash</a>
+                <a aria-describedby="neutral" title="Neutral" href="202606cip.html">From byte mnemonics to signed transactions</a>
+                <a aria-describedby="advanced" title="Most demanding" href="202606lean.html">Lean 4 · checking signatures and proving properties of ASH24</a>
+              </div>
+              <div>
+                <h3>Shor &amp; the experiments</h3>
+                <a aria-describedby="advanced" title="Most demanding" href="202309qc.html">How Shor reaches a private key</a>
+                <a aria-describedby="neutral" title="Neutral" href="202602qc56.html">Five bits, six bits — what counts?</a>
+                <a aria-describedby="advanced" title="Most demanding" href="202601shf17.html">Shor on F17 and F251</a>
+                <a aria-describedby="advanced" title="Most demanding" href="202601shf17.html#explorer">Try the working Fourier explorer</a>
+                <a aria-describedby="neutral" title="Neutral" href="f17qc_algo.html">F17 · Waves to a private scalar</a>
+                <a aria-describedby="neutral" title="Neutral" href="F17qc.html">Earlier F17 demonstration</a>
+              </div>
+              <div>
+                <h3>Curves &amp; One Byte Toy</h3>
+                <a aria-describedby="intro" title="Easy introduction" href="202501f17.html">Explore F17</a>
+                <a aria-describedby="intro" title="Easy introduction" href="202501f17.html#modular-inverses">Modular inverses</a>
+                <a aria-describedby="neutral" title="Neutral" href="202512f251.html">Inside the F251 curve</a>
+                <a aria-describedby="intro" title="Easy introduction" href="202511obt.html">One Byte Toy explained</a>
+                <a aria-describedby="intro" title="Easy introduction" href="https://agamapoint.com/bitcoin/one-byte-toy/">One Byte Toy overview and demo</a>
+                <a aria-describedby="intro" title="Easy introduction" href="202602obtw.html">OBT wallet</a>
+                <a aria-describedby="neutral" title="Neutral" href="202512bbr.html">Bit Block Rithm</a>
+              </div>
+              <div>
+                <h3>Bitcoin &amp; quantum computing</h3>
+                <a aria-describedby="intro" title="Easy introduction" href="202312qt.html">From small circuits to Bitcoin</a>
+                <a aria-describedby="intro" title="Easy introduction" href="quantum-world.html">Bitcoin in a quantum world</a>
+                <a aria-describedby="neutral" title="Neutral" href="202612ecc.html">Bitcoin and the other curves</a>
+                <a aria-describedby="advanced" title="Most demanding" href="20261211bn254.html">BN254 and Bitcoin</a>
+                <a aria-describedby="advanced" title="Most demanding" href="20261211apok.html">Cryptocalypse</a>
+              </div>
+              <div>
+                <h3>Post-quantum Bitcoin</h3>
+                <a aria-describedby="neutral" title="Neutral" href="2026pqb.html">How larger signatures affect fees and capacity</a>
+                <a aria-describedby="neutral" title="Neutral" href="202611pqbip.html">Post-quantum proposals</a>
+                <a aria-describedby="advanced" title="Most demanding" href="20261211upg.html">SHRINCS and P-521 from Tripwire to Waystone</a>
+                <a aria-describedby="advanced" title="Most demanding" href="202612gold.html">Golditree · what does 224-bit security mean?</a>
+              </div>
+              </div>
+            </section>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="Background reading">
+          <a href="202602qc56.html"><small>Experiments and controls</small>What counts as a quantum key break?</a>
+          <a href="202612hb.html"><small>The wider perspective</small>The honey badger still has to verify.</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

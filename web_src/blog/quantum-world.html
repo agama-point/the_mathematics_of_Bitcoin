@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How to read quantum resource estimates, test small-key experiments and understand Bitcoin public-key exposure and post-quantum alternatives.">
+    <meta name="color-scheme" content="dark light">
+    <title>Bitcoin in a quantum world. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="js/vendor/katex/katex.min.css">
+    <script src="js/vendor/katex/katex.min.js" defer></script>
+    <script src="js/vendor/katex/auto-render.min.js" defer></script>
+    <script src="js/md_math.js?v=20261207" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=quantum-sections-1">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-11">November 2026</time><span>·</span><span class="tag">Security</span>
+            </div>
+            <h1>
+              Bitcoin in a quantum world.
+            </h1>
+            <p class="deck">
+              A changing threat. A long preparation. A few things worth understanding.
+            </p>
+            <div class="meta">
+              AGAMAPOINT <span>·</span> 7–14 min read
+            </div>
+            <aside class="callout" aria-labelledby="hardware-context-heading">
+              <p class="callout-label">Experimental context · <time datetime="2026-12-14">February 2026</time></p>
+              <h2 id="hardware-context-heading">Small demonstrations, an unresolved scaling timeline</h2>
+              <p>
+                Practical quantum implementations of elliptic-curve key recovery remain at an early stage. Our <a href="202602qc56.html">review of the five-bit and six-bit experiments</a> examines tiny demonstrations and later 15-bit and 17-bit-labelled claims. Even at these sizes, finding a correct key does not by itself establish a useful quantum signal: classical candidate checks and random-output controls matter.
+              </p>
+              <p>
+                These experiments do not establish how quickly reliable, fault-tolerant attacks could scale to Bitcoin’s secp256k1. The mathematical threat warrants preparation; the demonstrated results do not substantiate the imminent-break timelines suggested by alarmist headlines.
+              </p>
+            </aside>
+          </header>
+          <div class="article-image">
+            <img src="img/qc-mx-or.png" alt="Orange pixel-art quantum computer with cooling pipes, cables and falling binary digits." width="1536" height="1024">
+          </div>
+          <div class="prose" data-math>
+            <p>
+              Bitcoin’s security depends in part on problems that are extraordinarily difficult for classical computers. A sufficiently capable quantum computer would change some of those assumptions.
+            </p>
+            <nav class="article-contents sn-contents" aria-label="In this article">
+              <ol>
+                <li><a href="#quantum-evidence">What quantum experiments tell us</a></li>
+                <li><a href="#bitcoin-outputs">Public keys and spending in Bitcoin</a></li>
+                <li><a href="#quantum-transition">Preparing for a post-quantum Bitcoin</a></li>
+              </ol>
+            </nav>
+            <section class="sn-part" aria-labelledby="quantum-evidence">
+              <p class="eyebrow">Part 1 of 3</p>
+              <h2 id="quantum-evidence">What quantum experiments tell us</h2>
+              <h3>
+                The concern is signatures
+              </h3>
+              <p>
+                Bitcoin’s ECDSA and Schnorr signatures rely on the difficulty of recovering a secret scalar $d$ from a public point $Q=dG$ on an elliptic curve. Shor’s discrete-logarithm algorithm provides a polynomial-time quantum route to that recovery, assuming a suitable quantum computer and efficient reversible group operations. This is a different application from Shor’s integer-factorisation algorithm. It does not work by factoring the curve’s public prime modulus. <a href="https://arxiv.org/abs/quant-ph/0301141">Proos and Zalka’s elliptic-curve paper</a> explains the implementation problem.
+              </p>
+              <blockquote>
+                A known mathematical threat is a reason to prepare, not a countdown to a known date.
+              </blockquote>
+              <p>
+                The scale and timing of a practical attack remain uncertain. Moving to quantum-resistant signatures would require careful engineering, agreement on protocol changes, and a way for holders to move their funds.
+              </p>
+              <h3 id="crqc">Why counting qubits is not enough</h3>
+              <p>A useful historical scale is Roetteler, Naehrig, Svore and Lauter’s <a href="https://arxiv.org/abs/1706.06752">2017 resource estimate</a>: their bound $9m+2\lceil\log_2m\rceil+10$ gives <strong>2,330 algorithmic, logical qubits</strong> at a 256-bit field size. This is a historical circuit upper bound, not a current best estimate, a physical-qubit count, or a hardware demonstration. Fault-tolerant execution adds error-correction resources and a substantial gate budget.</p>
+              <p>What would make a quantum computer cryptographically relevant (a CRQC) for Bitcoin signatures? It would have to complete the computation reliably while the key was still useful. That window could be years for an exposed public key or minutes for a key first revealed when its owner spends.</p>
+              <p><strong>Physical qubits</strong> are the hardware. Error correction uses groups of them to protect the <strong>logical qubits</strong> that hold the computation. A third number measures part of the work. A <strong>Toffoli gate</strong> flips a target bit when both controls are 1. These gates are expensive in many fault-tolerant designs, so researchers count them when estimating the cost of arithmetic.</p>
+              <p>A <a href="https://research.google/pubs/securing-elliptic-curve-cryptocurrencies-against-quantum-vulnerabilities-resource-estimates-and-mitigations-2/">2026 study published in PRX Quantum</a> gives two ways to budget for the same 256-bit elliptic curve problem.</p>
+              <div class="article-table">
+                <table>
+                  <caption>Upper bounds for two alternative circuits</caption>
+                  <thead><tr><th scope="col">Design</th><th scope="col">Logical qubits</th><th scope="col">Toffoli gates</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Fewer qubits</th><td>1,200</td><td>90 million</td></tr>
+                    <tr><th scope="row">Fewer gates</th><td>1,450</td><td>70 million</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Read across each row. Combining the smallest number in each column would invent a third circuit. To estimate elapsed time, we also need to know how many operations can run in parallel and how quickly the hardware can perform them reliably. Compare these estimates with <a href="202312qt.html#factoring-edit-heading">experiments on real machines</a>. For <a href="202511hash.html#quantum-mining">Bitcoin mining</a>, even the computational task changes.</p>
+              <p>The <a href="202612fud.html#online-ecdlp">December parallel Shor model</a> asks a different question. If several machines have already done preparatory work, how long must they run after the public key arrives? That shorter interval leaves out the preparation and the cost of the other machines.</p>
+              <h3 id="small-experiments">What did the quantum computer contribute?</h3>
+              <p>
+                Our <a href="202602qc56.html">review of the five-bit and six-bit experiments</a> distinguishes the 2025 reports from the claims made in 2026. Its <a href="202602qc56.html#edit-17bit">17-bit update</a> describes the important control: replace the quantum output with random bits, then keep the classical candidate extraction and public-key check. Yuval Adam’s <a href="https://github.com/yuvadm/quantumslop/blob/25ad2e76ae58baa96f6219742459407db9dd17f5/URANDOM_DEMO.md">published replacement experiment</a> still recovered the challenge keys.
+              </p>
+              <p>
+                That does not mean no quantum hardware was used in the original runs. It means the recovery result alone did not establish the intended quantum contribution. Craig Gidney’s <a href="https://algassert.com/post/2601">25 April 2026 analysis</a> explicitly distinguishes reasonable circuit construction from an outcome that can also arise through random candidate generation and classical verification.
+              </p>
+              <p>
+                Small key spaces make this particularly treacherous. If thousands of candidates are checked against $dG=Q$, even a noisy or random source can eventually supply the right one. Finding that value is a real recovery; calling it an experimentally demonstrated, scalable quantum attack requires additional evidence. The absence of that evidence does not make the small key secure—it was already easy to search classically.
+              </p>
+              <h4>What a small curve can teach us</h4>
+              <p>
+                In <a href="202601shf17.html">Shor on F17 and F251</a>, we derive the hidden subgroup and the Fourier relation $ud\equiv v\pmod n$, including recovery when $u$ has no inverse. The explorer explicitly does classical enumeration. It teaches what an ideal quantum calculation would reveal; it is not evidence that a physical processor carried it out. Use <a href="202501f17.html">F17</a> and <a href="202512f251.html">F251</a> to inspect the point arithmetic underneath.
+              </p>
+              <p>
+                The distinction is especially important for our informal “eight-bit Bitcoin”. F251 has a coordinate-field modulus of 251 and a selected generator of order 252. Neither a five-bit modular-label demonstration nor a claim labelled “17-bit” is automatically a validated attack on those exact parameters or the complete OBT signing system. Its order is also smooth: $252=4\cdot9\cdot7$, so Pohlig–Hellman reduces the discrete logarithm to tiny prime-power subgroups. It is structurally weak as well as small; no quantum machine is needed to attack it.
+              </p>
+              <p>Explore the curve in <a href="../one-byte-toy/index.html">One Byte Toy</a>, then compare three public keys in the <a href="../one-byte-toy/qc-shor8.html">Shor on F251 demo</a>. This classical simulation shows why one Fourier sample can reveal the key while another adds no new information.</p>
+            </section>
+            <section class="sn-part" aria-labelledby="bitcoin-outputs">
+              <p class="eyebrow">Part 2 of 3</p>
+              <h2 id="bitcoin-outputs">Public keys and spending in Bitcoin</h2>
+              <h3 id="public-key-exposure">When does an address hide the public key?</h3>
+              <p>
+                P2PKH and P2WPKH outputs commit to a hash of the public key. An attack that needs a curve point cannot directly use that hash as its public-key target. This protection depends on the key remaining hidden: an earlier spend using the same key, or disclosure through an extended public key (xpub) or wallet descriptor, can expose it. The <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki#long-exposure-vs-short-exposure-attacks">BIP 360 draft’s exposure analysis</a> explains these distinctions.
+              </p>
+              <p>P2PK outputs reveal the public key directly. A <a href="https://bips.dev/341/">Taproot output</a> publishes an x-only output key even if the owner plans to use a script path. Both give an observer time to study the key before the owner spends.</p>
+              <p>
+                Spending a P2PKH or P2WPKH output reveals the public key when the transaction is broadcast. A sufficiently fast attacker could then try to recover the private key and race the spend before confirmation. Hashing the key therefore limits its exposure; it does not replace a post-quantum signature scheme. The time available depends on propagation and confirmation. There is no guaranteed ten-minute window. <a href="https://bitcoinops.org/en/topics/quantum-resistance/">Bitcoin Optech</a> covers these exposure risks.
+              </p>
+              <h3 id="taproot-commitment">One point, two jobs: what survives a quantum computer?</h3>
+              <p>Suppose a wallet sets up a Taproot output with a recovery script. It combines an internal public key with a tweak derived from that key and the Merkle root of the script tree. The resulting output key serves two purposes. Which one matters depends on how the coins are spent.</p>
+              <figure class="callout" aria-labelledby="taproot-paths">
+                <figcaption id="taproot-paths" style="text-align:center"><strong>One Taproot output key</strong></figcaption>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;margin-top:1rem">
+                  <div style="border-top:2px solid currentColor;padding-top:.6rem">
+                    <strong>↓ Key path</strong>
+                    <p>Use the output key to verify a Schnorr signature. The script tree stays hidden.</p>
+                  </div>
+                  <div style="border-top:2px solid currentColor;padding-top:.6rem">
+                    <strong>↓ Script path</strong>
+                    <p>Use the internal key, one script and its Merkle path to reconstruct the output key. Then check that the supplied inputs satisfy the script.</p>
+                  </div>
+                </div>
+              </figure>
+              <p>On a sufficiently powerful quantum computer, Shor’s algorithm could enable a forged key-path signature. The spender could bypass the recovery script entirely, even if the script itself remained secure.</p>
+              <p>What would happen to the commitment? In <a href="https://eprint.iacr.org/2025/1307">his July 2025 paper</a>, Tim Ruffing bounds the probability of breaking two properties in the quantum random oracle model. <strong>Binding</strong> prevents someone from opening the same commitment to two different script-tree roots. <strong>Hiding</strong> protects the committed root from an observer who sees only the output key, under the paper’s assumptions.</p>
+              <p>That distinction matters for a possible future upgrade. If Bitcoin disabled key-path spending, the commitment could still let nodes verify a recovery script. An owner would need a usable script in the first place, and any Schnorr signature it requires would face the same quantum threat. <a href="202611pqbip.html#p2mr">BIP 360</a> takes a different approach for new outputs by omitting the key path from the start.</p>
+            </section>
+            <section class="sn-part" aria-labelledby="quantum-transition">
+              <p class="eyebrow">Part 3 of 3</p>
+              <h2 id="quantum-transition">Preparing for a post-quantum Bitcoin</h2>
+              <aside class="callout" id="nsa-pqc" aria-labelledby="nsa-pqc-heading">
+                <p class="callout-label">Context added · <time datetime="2026-12-14">14 December 2026</time></p>
+                <h3 id="nsa-pqc-heading">Why prepare before a practical attack?</h3>
+                <p>
+                  NSA’s <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4616296/post-quantum-cryptography-a-digital-armor/">1 October 2026 PQC overview</a> distinguishes <strong>Harvest Now, Decrypt Later</strong>—collecting encrypted data for future decryption—from <strong>Trust Now, Forge Later</strong>—the future abuse of trust in quantum-vulnerable signatures and authentication. Long-lived secrets and systems can require protection well before an attack becomes practical.
+                </p>
+                <p>
+                  Bitcoin transactions are public. The central concern here is recovering a private key from an exposed elliptic-curve public key and forging a signature to spend funds. Migrating signatures requires protocol agreement and a path for existing holders to move their funds.
+                </p>
+                <p>
+                  The <a href="https://www.nsa.gov/Portals/75/documents/CNSA%20Suite%20documents%2009-2026/CSI_CNSA_2.0_FAQ_.pdf">CNSA 2.0 FAQ</a> sets milestones for US National Security Systems: new acquisitions must comply from 1 January 2027, equipment and services unable to support CNSA 2.0 must be phased out by 31 December 2030, and its algorithms must be used by 31 December 2031, subject to the stated exceptions. These are migration deadlines for that scope, not Bitcoin requirements or predictions of when its cryptography will be broken.
+                </p>
+              </aside>
+              <h3 id="structured-lattices">How much does a faster lattice algorithm change?</h3>
+              <p>Moving away from elliptic curves means choosing which assumptions to rely on next. In November 2026 a result about structured lattices raised questions about two post-quantum standards. ML-KEM establishes shared keys. ML-DSA verifies signatures. Bitcoin currently uses neither to authorise ordinary payments.</p>
+              <p>
+                The <a href="https://cirg.org/statements/1/">30 November CIRG assessment</a> finds no practical compromise of deployed ML-KEM or ML-DSA parameters: the new quantum attack is costlier than previous attacks, with even $2^{1000}$ operations far below its estimated cost for the smallest parameter sets. Its asymptotic improvement varies the component degree $N$ at fixed module rank $k$; ML-KEM and ML-DSA instead increase rank while fixing $N=256$. These are different scaling paths. CIRG expects further improvements, but their effect on practical attack cost remains open.
+              </p>
+              <blockquote>
+                <p>“At present, the reported attack falls far short of compromising the current NIST standards”</p>
+              </blockquote>
+              <p class="image-caption"><a href="https://cirg.org/statements/1/">CIRG, initial assessment, 30 November 2026</a>.</p>
+              <p>
+                The <a href="https://github.com/anthropics/formal-math/blob/main/lattices/README.md">paper index</a> and <a href="https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf">first lattice paper</a> specify the fixed-rank, power-of-two cyclotomic setting and the relevant Module-LWE/SIS cases, with additional parameter conditions. “A lattice attack” is not a claim about arbitrary lattices.
+              </p>
+              <p>An asymptotic theorem asks how work grows as inputs become arbitrarily large under specified assumptions. Operational security asks how much work is required for the actual parameters in use. Those questions inform each other, but they are not interchangeable. An algorithm with a better growth rate can lose badly at every size we can deploy, because of constants, exponents, memory requirements or hardware assumptions.</p>
+              <p>
+                CIRG recommends continuing the post-quantum transition, choosing the highest security level an application supports, combining different foundations in hybrids and retaining the ability to replace schemes. It also reports strengthened theoretical support for unstructured-lattice systems. <a href="https://cirg.org/statements/1/">Assessment and recommendations</a>. <a href="https://frodokem.org/">FrodoKEM</a> illustrates generic, algebraically unstructured LWE-based key encapsulation; its design is distinct from the module structure under discussion, not a universal proof against future attacks.
+              </p>
+              <p>For the wider debate, see <a href="202612fud.html#curves-lattices">how December’s elliptic-curve claims compare with the lattice result</a>.</p>
+              <h3>Where to go next</h3>
+              <blockquote>
+                <p>“If it happens gradually, we can still transition to something stronger.”</p>
+              </blockquote>
+              <p class="source-note">
+                <a href="https://bitcointalk.org/index.php?topic=202.msg2133#msg2133">Satoshi Nakamoto, 10 July 2010</a>, responding to the possibility of compromised signatures. His proposed direction was to move funds to a stronger signature algorithm. Carrying that out today would still require an agreed upgrade and a usable migration path.
+              </p>
+              <p>
+                For now, the useful questions are concrete: which public keys are exposed, how could a migration work, and what trade-offs would new signatures bring? We will return to those questions here.
+              </p>
+              <p class="source-note">
+                Background: <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST’s post-quantum cryptography project</a>.
+              </p>
+              <p>Could migration remain voluntary under Bitcoin’s rules yet become a condition for withdrawing funds from an exchange? The <a href="20261211upg.html#hashstone">Waystone and Hashstone comparison</a> explores what would happen if an exchange accepted only <code>bc1z</code> withdrawal addresses.</p>
+              <p>
+                How many payments would still fit in a block? <a href="2026pqb.html">Post-quantum Bitcoin</a> uses two equations and a worked example to show how larger signatures could affect transaction capacity and fees.
+              </p>
+              <p>
+                For a step-by-step mathematical explanation, see <a href="202309qc.html">how Shor reaches an elliptic-curve private key</a>, including a worked toy example.
+              </p>
+              <p>For a different quantum question, see <a href="202511hash.html#quantum-mining">how Grover’s algorithm could affect Bitcoin mining</a>.</p>
+              <hr class="candidate-divider">
+              <section aria-labelledby="further-reading">
+                <h3 id="further-reading">Further reading</h3>
+                <p><strong><a href="202611pqbip.html">Bitcoin’s post-quantum proposals</a></strong> — compare BIPs 360, 361 and 362.</p>
+                <div style="font-size:0.92em;line-height:1.5">
+                  <h4>Quantum computing &amp; Bitcoin</h4>
+                  <ul>
+                    <li><a href="202312qt.html">Quantum threats</a> — from small circuits to Bitcoin.</li>
+                    <li><a href="2026sncoins.html">Satoshi’s coins and the three clocks</a> — how to read time estimates.</li>
+                    <li><a href="20261211upg.html#hashstone">Waystone and Hashstone</a> — migration and exchange withdrawals.</li>
+                    <li><a href="2026pqb.html">Post-quantum Bitcoin</a> — signature sizes, block space and fees.</li>
+                    <li><a href="202511hash.html#quantum-mining">Quantum mining</a> — Grover’s algorithm and proof of work.</li>
+                  </ul>
+                  <h4>Beyond the headlines</h4>
+                  <ul>
+                    <li><a href="202612fud.html">Quantum, AI and Bitcoin</a> — what does the theorem actually prove?</li>
+                    <li><a href="20261211apok.html">Cryptocalypse?</a> — the evidence behind the warnings.</li>
+                  </ul>
+                  <h4>Mathematical foundations</h4>
+                  <ul>
+                    <li><a href="202501f17.html">F17</a> — see every point on a small elliptic curve.</li>
+                    <li><a href="202511obt.html">One Byte Toy</a> — keys, signatures, transactions and blocks.</li>
+                    <li><a href="202512f251.html">From F17 to F251</a> — the curve behind One Byte Toy.</li>
+                    <li><a href="202612ecc.html">k1, r1 and the elliptic-curve story</a> — how the two curves differ.</li>
+                  </ul>
+                  <h4>Our work on GitHub</h4>
+                  <ul>
+                    <li><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin">The Mathematics of Bitcoin</a> · <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/21_quantum_threats">Chapter 21 — Quantum Threats</a></li>
+                    <li><a href="https://github.com/octopusengine/quantum_computing">Quantum computing experiments</a> — our simulator examples.</li>
+                  </ul>
+                </div>
+              </section>
+            </section>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="More articles">
+          <a href="202605mb1.html"><small>Earlier note</small>The mathematics behind the money.</a><a href="index.html"><small>The journal</small>All notes</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

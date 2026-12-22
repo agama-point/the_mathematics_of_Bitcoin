@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBT demo | ASH24 + ESS251</title>
+<link rel="icon" href="img/network.svg" type="image/svg+xml">
+<script src="js/views.js" defer></script>
+<script src="js/obt_demo/jquery.min.js"></script>
+<script src="js/obt_demo/p5.min.js"></script>
+<script src="js/obt_demo/ash24.js"></script>
+<script src="js/obt_demo/ess251.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101214;
+    --panel: #171b1f;
+    --panel-2: #1d2328;
+    --line: #33404a;
+    --text: #e6edf2;
+    --muted: #9dafba;
+    --green: #36d982;
+    --cyan: #45c6e8;
+    --amber: #f0b84f;
+    --red: #ff6b6b;
+    --ink: #080a0c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    min-height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+  }
+
+  body {
+    padding: 14px;
+  }
+
+  h1, h2, h3, p {
+    margin: 0;
+  }
+
+  .demo-header, .demo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .demo-header { padding: 8px 2px 18px; }
+  .demo-footer { margin-top: 20px; padding: 18px 2px 6px; border-top: 1px solid var(--line); }
+  .demo-header a, .demo-footer a { color: inherit; text-decoration: none; }
+  .demo-header a:hover, .demo-footer a:hover { color: var(--amber); }
+  .demo-header a:focus-visible, .demo-footer a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .demo-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: bold; color: var(--text) !important; }
+  .demo-brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--amber); color: var(--amber); font-size: 22px; }
+  .demo-brand-accent { color: var(--amber); }
+  .demo-header nav { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+
+  .page {
+    min-height: calc(100vh - 28px);
+    display: grid;
+    grid-template-rows: minmax(440px, 1fr) minmax(430px, 1fr);
+    gap: 14px;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .panel-head {
+    min-height: 58px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+
+  .title {
+    display: grid;
+    gap: 3px;
+  }
+
+  .title h1, .title h2 {
+    font-size: 19px;
+    letter-spacing: 0;
+  }
+
+  .title span, .version {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .panel-body {
+    padding: 14px;
+    height: calc(100% - 58px);
+    display: grid;
+    gap: 14px;
+  }
+
+  .hash-grid {
+    grid-template-columns: minmax(250px, 0.9fr) minmax(280px, 1.1fr);
+  }
+
+  .ecc-grid {
+    grid-template-columns: minmax(250px, 0.88fr) minmax(290px, 1.12fr);
+  }
+
+  .sign-grid {
+    grid-template-columns: minmax(320px, 0.78fr) minmax(330px, 1.22fr);
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+
+  label {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  input, textarea, button, select {
+    font: inherit;
+  }
+
+  input, textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--text);
+    padding: 9px 10px;
+    outline: none;
+  }
+
+  textarea {
+    min-height: 74px;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--cyan);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  button {
+    min-height: 36px;
+    border: 1px solid #4b5b67;
+    border-radius: 6px;
+    background: #26313a;
+    color: var(--text);
+    padding: 8px 11px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--cyan);
+    background: #2e3b45;
+  }
+
+  .primary {
+    border-color: #1c8b5a;
+    background: #164931;
+  }
+
+  .primary:hover {
+    background: #1c5a3d;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    background: #11161a;
+    font-size: 12px;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    background: #11161a;
+    min-width: 0;
+  }
+
+  .metric label {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .metric strong {
+    display: block;
+    color: var(--green);
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .canvas-box {
+    min-height: 250px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #0b0e11;
+    overflow: hidden;
+  }
+
+  .canvas-box canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  .log {
+    min-height: 170px;
+    max-height: 330px;
+    overflow: auto;
+    white-space: pre-wrap;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px;
+    background: #080a0c;
+    color: #bfe9cf;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .formula {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #10161a;
+    padding: 11px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .bad { color: var(--red); }
+  .cyan { color: var(--cyan); }
+
+  .mono-break {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 1050px) {
+    .page {
+      grid-template-rows: auto auto;
+    }
+
+    .top,
+    .hash-grid,
+    .ecc-grid,
+    .sign-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .panel-body {
+      height: auto;
+    }
+  }
+
+  @media (max-width: 620px) {
+    body { padding: 8px; }
+    .page, .top { gap: 8px; }
+    .panel-head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .two-cols, .metric-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<header class="demo-header">
+  <a class="demo-brand" href="index.html" aria-label="AgamaPoint Bitcoin journal"><span class="demo-brand-mark" aria-hidden="true">₿</span><span>agama<span class="demo-brand-accent">point</span></span></a>
+  <nav aria-label="Main navigation"><a href="index.html">← Journal</a><a href="202511obt.html">About OBT</a></nav>
+</header>
+<main class="page">
+  <section class="top">
+    <article class="panel" id="ashPanel">
+      <header class="panel-head">
+        <div class="title">
+          <h1>ASH24</h1>
+          <span>24-bit hash, avalanche effect, collisions</span>
+        </div>
+        <div class="version" id="ashVer"></div>
+      </header>
+      <div class="panel-body hash-grid">
+        <div>
+          <div class="field">
+            <label for="ashInput">Input text</label>
+            <textarea id="ashInput">AGAMA151418</textarea>
+          </div>
+          <div class="row">
+            <button class="primary" id="hashRun">Hash</button>
+            <button id="hashSampleA">AGAMA151418</button>
+            <button id="hashSampleB">@</button>
+            <button id="hashFlip">Flip 1 bit</button>
+          </div>
+          <div class="metric-grid" style="margin-top:12px">
+            <div class="metric">
+              <label>hex24</label>
+              <strong id="ashHex">------</strong>
+            </div>
+            <div class="metric">
+              <label>decimal</label>
+              <strong id="ashDec">0</strong>
+            </div>
+            <div class="metric">
+              <label>changed bits</label>
+              <strong id="ashDiff">0/24</strong>
+            </div>
+          </div>
+          <div class="formula" style="margin-top:12px">
+            The construction works with 2-byte blocks, A/B/C state, and 16 rounds. Padding adds <span class="cyan">0x80</span> and the message length.
+          </div>
+        </div>
+        <div>
+          <div id="ashCanvas" class="canvas-box"></div>
+          <div class="log" id="ashLog" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel" id="eccPanel">
+      <header class="panel-head">
+        <div class="title">
+          <h2>ESS251</h2>
+          <span>ECC over the curve y^2 = x^3 + 7 mod 251</span>
+        </div>
+        <div class="version" id="essVer"></div>
+      </header>
+      <div class="panel-body ecc-grid">
+        <div>
+          <div class="two-cols">
+            <div class="field">
+              <label for="eccPriv">Private key k</label>
+              <input id="eccPriv" type="number" min="1" max="251" value="111">
+            </div>
+            <div class="field">
+              <label for="eccMul">Scalar for k * G</label>
+              <input id="eccMul" type="number" min="0" max="251" value="2">
+            </div>
+          </div>
+          <div class="row">
+            <button class="primary" id="eccRun">Recalculate</button>
+            <button id="eccAddG">P + G</button>
+            <button id="eccDouble">2P</button>
+          </div>
+          <div class="metric-grid" style="margin-top:12px">
+            <div class="metric">
+              <label>G</label>
+              <strong id="eccG">[10,76]</strong>
+            </div>
+            <div class="metric">
+              <label>Pub = priv * G</label>
+              <strong id="eccPub">-</strong>
+            </div>
+            <div class="metric">
+              <label>k * G</label>
+              <strong id="eccResult">-</strong>
+            </div>
+          </div>
+          <div class="formula" style="margin-top:12px">
+            Point arithmetic: point addition, point doubling, and scalar multiplication using double-and-add. The neutral element is shown as <span class="cyan">O</span>.
+          </div>
+        </div>
+        <div>
+          <div id="eccCanvas" class="canvas-box"></div>
+          <div class="log" id="eccLog" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel" id="signPanel">
+    <header class="panel-head">
+      <div class="title">
+        <h2>Signature and Verification</h2>
+        <span>ASH24 message hash as input for the ESS251 toy signature</span>
+      </div>
+      <div class="row">
+        <span class="pill" id="signStatus">waiting</span>
+      </div>
+    </header>
+    <div class="panel-body sign-grid">
+      <div>
+        <div class="field">
+          <label for="signMsg">Message to sign</label>
+          <textarea id="signMsg">This is a signature demo.</textarea>
+        </div>
+        <div class="two-cols">
+          <div class="field">
+            <label for="signPriv">Private key</label>
+            <input id="signPriv" type="number" min="1" max="251" value="111">
+          </div>
+          <div class="field">
+            <label for="verifyMsg">Message to verify</label>
+            <input id="verifyMsg" type="text" value="This is a signature demo.">
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary" id="signRun">Sign and verify</button>
+          <button id="copyMsg">Sync message</button>
+          <button id="tamperMsg">Tamper verify message</button>
+          <button id="tamperSig">Tamper signature</button>
+        </div>
+        <div class="metric-grid" style="margin-top:12px">
+          <div class="metric">
+            <label>hash</label>
+            <strong id="signHash">------</strong>
+          </div>
+          <div class="metric">
+            <label>signature r,s</label>
+            <strong id="sigRS">-</strong>
+          </div>
+          <div class="metric">
+            <label>public key</label>
+            <strong id="signPub">-</strong>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div id="signCanvas" class="canvas-box"></div>
+        <div class="log" id="signLog" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="demo-footer">
+  <span class="page-views" data-page-views aria-live="polite" hidden></span>
+  <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span>
+  <a href="index.html">Journal</a>
+  <a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+</footer>
+
+<script>
+$(function () {
+  const fmtPoint = (P) => P === null ? "O" : "[" + P[0] + "," + P[1] + "]";
+  const samePoint = (A, B) => A === null || B === null ? A === B : A[0] === B[0] && A[1] === B[1];
+  const safeInt = (selector, fallback) => {
+    const n = parseInt($(selector).val(), 10);
+    return Number.isFinite(n) ? n : fallback;
+  };
+
+  let ashState = { hash: 0, previousHash: 0, diffBits: 0, input: "" };
+  let eccState = { G: G_POINT, pub: null, mul: null, add: null };
+  let signState = { valid: false, L: null, P: null, pub: null, sig: null, hSign: 0, hVerify: 0 };
+
+  $("#ashVer").text("ver " + window.ASH24_VER);
+  $("#essVer").text("ver " + window.ESS251_VER);
+  $("#eccG").text(fmtPoint(G_POINT));
+
+  function hamming24(a, b) {
+    let x = (a ^ b) & 0xFFFFFF;
+    let c = 0;
+    while (x) {
+      c += x & 1;
+      x >>>= 1;
+    }
+    return c;
+  }
+
+  function updateAsh() {
+    const input = $("#ashInput").val();
+    const prev = ashState.hash;
+    const h = ASH24(input);
+    const bytes = Array.from(input, ch => ch.charCodeAt(0) & 0xFF);
+    const bin = bin24(h).replace(/(.{8})/g, "$1 ").trim();
+    ashState = {
+      hash: h,
+      previousHash: prev,
+      diffBits: hamming24(prev, h),
+      input
+    };
+
+    $("#ashHex").text(hex24(h));
+    $("#ashDec").text(h);
+    $("#ashDiff").text(ashState.diffBits + "/24");
+    $("#ashLog").text([
+      "input: " + JSON.stringify(input),
+      "bytes: [" + bytes.join(", ") + "]",
+      "ASH24(input): " + hex24(h) + " / " + h,
+      "bin24: " + bin,
+      "previous hash: " + hex24(prev),
+      "avalanche delta: " + ashState.diffBits + " bits of 24"
+    ].join("\n"));
+  }
+
+  function updateEcc(action) {
+    const priv = safeInt("#eccPriv", 111);
+    const k = safeInt("#eccMul", 2);
+    const pub = scalar_mult(priv, G_POINT);
+    const mul = scalar_mult(k, G_POINT);
+    const add = action === "double" ? point_adding(pub, pub) : point_adding(pub, G_POINT);
+    eccState = { G: G_POINT, pub, mul, add };
+
+    $("#eccPub").text(fmtPoint(pub));
+    $("#eccResult").text(fmtPoint(mul));
+    $("#eccLog").text([
+      "Parameters: p=" + ECC_PARAMS.p + ", a=" + ECC_PARAMS.a + ", b=" + ECC_PARAMS.b + ", n=" + ECC_PARAMS.n,
+      "G = " + fmtPoint(G_POINT),
+      "priv = " + priv,
+      "Pub = scalar_mult(priv, G) = " + fmtPoint(pub),
+      "k = " + k,
+      "k * G = " + fmtPoint(mul),
+      (action === "double" ? "2P" : "P + G") + " = " + fmtPoint(add),
+      "pubkey_to_addr(Pub) = " + (pub ? pubkey_to_addr(pub) : "O")
+    ].join("\n"));
+  }
+
+  function buildSignatureLog(priv, msg, verifyMsg, sig, pub, hSign, hVerify, valid) {
+    const e = hVerify % ORDER_N;
+    const L = scalar_mult(sig.s, G_POINT);
+    const ePub = scalar_mult(e, pub);
+    const P = point_adding(sig.R_point, ePub);
+    signState = { valid, L, P, pub, sig, hSign, hVerify };
+
+    return [
+      "1) Key",
+      "  priv = " + priv,
+      "  pub = scalar_mult(priv, G) = " + fmtPoint(pub),
+      "",
+      "2) Hash of the signed message",
+      "  msg = " + JSON.stringify(msg),
+      "  ASH24(msg) = " + hex24(hSign) + " / " + hSign,
+      "",
+      "3) Podpis",
+      "  sig.R_point = " + fmtPoint(sig.R_point),
+      "  sig.r = " + sig.r,
+      "  sig.s = " + sig.s,
+      "  sig hex = " + sig_to_hexa(sig),
+      "",
+      "4) Verification",
+      "  verify_msg = " + JSON.stringify(verifyMsg),
+      "  ASH24(verify_msg) = " + hex24(hVerify) + " / " + hVerify,
+      "  e = hash mod n = " + e,
+      "  L = s * G = " + fmtPoint(L),
+      "  e * Pub = " + fmtPoint(ePub),
+      "  P = R + e * Pub = " + fmtPoint(P),
+      "  L == P: " + samePoint(L, P),
+      "  verifyToy(pub, hash, sig): " + valid
+    ].join("\n");
+  }
+
+  function updateSignature(tamperSig) {
+    const priv = safeInt("#signPriv", 111);
+    const msg = $("#signMsg").val();
+    const verifyMsg = $("#verifyMsg").val();
+    const pub = scalar_mult(priv, G_POINT);
+    const hSign = ASH24(msg);
+    const hVerify = ASH24(verifyMsg);
+    const sig = signToy(priv, hSign);
+    if (tamperSig) sig.s = modN(sig.s + 1, ORDER_N);
+    const valid = verifyToy(pub, hVerify, sig);
+
+    $("#signHash").text(hex24(hSign));
+    $("#sigRS").text(sig.r + "," + sig.s);
+    $("#signPub").text(fmtPoint(pub));
+    $("#signStatus")
+      .text(valid ? "VALID" : "INVALID")
+      .toggleClass("ok", valid)
+      .toggleClass("bad", !valid);
+    $("#signLog").text(buildSignatureLog(priv, msg, verifyMsg, sig, pub, hSign, hVerify, valid));
+  }
+
+  $("#hashRun").on("click", updateAsh);
+  $("#ashInput").on("input", updateAsh);
+  $("#hashSampleA").on("click", () => { $("#ashInput").val("AGAMA151418"); updateAsh(); });
+  $("#hashSampleB").on("click", () => { $("#ashInput").val("@"); updateAsh(); });
+  $("#hashFlip").on("click", () => {
+    const s = $("#ashInput").val() || "A";
+    const code = s.charCodeAt(0) ^ 1;
+    $("#ashInput").val(String.fromCharCode(code) + s.slice(1));
+    updateAsh();
+  });
+
+  $("#eccRun").on("click", () => updateEcc("add"));
+  $("#eccPriv,#eccMul").on("input", () => updateEcc("add"));
+  $("#eccAddG").on("click", () => updateEcc("add"));
+  $("#eccDouble").on("click", () => updateEcc("double"));
+
+  $("#signRun").on("click", () => updateSignature(false));
+  $("#signMsg,#verifyMsg,#signPriv").on("input", () => updateSignature(false));
+  $("#copyMsg").on("click", () => { $("#verifyMsg").val($("#signMsg").val()); updateSignature(false); });
+  $("#tamperMsg").on("click", () => { $("#verifyMsg").val($("#verifyMsg").val() + "!"); updateSignature(false); });
+  $("#tamperSig").on("click", () => updateSignature(true));
+
+  new p5((p) => {
+    p.setup = () => {
+      const c = p.createCanvas(430, 250);
+      c.parent("ashCanvas");
+      p.frameRate(24);
+    };
+    p.draw = () => {
+      p.background(8, 10, 12);
+      p.noStroke();
+      p.fill(157, 175, 186);
+      p.textSize(12);
+      p.textAlign(p.LEFT, p.TOP);
+      p.text("ASH24 bit trace", 18, 14);
+
+      const bits = bin24(ashState.hash);
+      const oldBits = bin24(ashState.previousHash);
+      for (let i = 0; i < 24; i++) {
+        const col = i % 8;
+        const row = Math.floor(i / 8);
+        const x = 52 + col * 35;
+        const y = 50 + row * 40;
+        const changed = bits[i] !== oldBits[i];
+        p.fill(bits[i] === "1" ? 54 : 35, bits[i] === "1" ? 217 : 45, bits[i] === "1" ? 130 : 55);
+        if (changed && p.frameCount % 30 < 15) p.fill(240, 184, 79);
+        p.rect(x, y, 28, 28, 5);
+        p.fill(230, 237, 242);
+        p.textAlign(p.CENTER, p.CENTER);
+        p.text(bits[i], x + 14, y + 14);
+      }
+      p.noStroke();
+      p.fill(69, 198, 232);
+      p.textAlign(p.LEFT, p.TOP);
+      p.text("hash: " + hex24(ashState.hash), 52, 182);
+      p.fill(157, 175, 186);
+      p.text("changes: " + ashState.diffBits + " / 24", 52, 204);
+    };
+  });
+
+  new p5((p) => {
+    const mapPoint = (P) => {
+      if (P === null) return null;
+      return [p.map(P[0], 0, 250, 30, 400), p.map(P[1], 0, 250, 215, 35)];
+    };
+    const drawPoint = (P, label, col) => {
+      const m = mapPoint(P);
+      if (!m) return;
+      p.noStroke();
+      p.fill(col[0], col[1], col[2]);
+      p.circle(m[0], m[1], 13);
+      p.fill(230, 237, 242);
+      p.textAlign(p.LEFT, p.CENTER);
+      p.text(label, m[0] + 9, m[1]);
+    };
+    p.setup = () => {
+      const c = p.createCanvas(430, 250);
+      c.parent("eccCanvas");
+    };
+    p.draw = () => {
+      p.background(8, 10, 12);
+      p.stroke(51, 64, 74);
+      p.line(30, 215, 400, 215);
+      p.line(30, 35, 30, 215);
+      p.noStroke();
+      p.fill(157, 175, 186);
+      p.textAlign(p.LEFT, p.TOP);
+      p.text("points over F251", 18, 14);
+      drawPoint(eccState.G, "G " + fmtPoint(eccState.G), [69, 198, 232]);
+      drawPoint(eccState.pub, "Pub " + fmtPoint(eccState.pub), [54, 217, 130]);
+      drawPoint(eccState.mul, "kG " + fmtPoint(eccState.mul), [240, 184, 79]);
+      drawPoint(eccState.add, "op " + fmtPoint(eccState.add), [255, 107, 107]);
+    };
+  });
+
+  new p5((p) => {
+    p.setup = () => {
+      const c = p.createCanvas(530, 250);
+      c.parent("signCanvas");
+    };
+    p.draw = () => {
+      p.background(8, 10, 12);
+      const nodes = [
+        ["message", 70, 72],
+        ["ASH24", 185, 72],
+        ["signToy", 300, 72],
+        ["verifyToy", 420, 72],
+        [signState.valid ? "VALID" : "INVALID", 420, 170]
+      ];
+      p.stroke(51, 64, 74);
+      p.strokeWeight(2);
+      p.line(105, 72, 150, 72);
+      p.line(220, 72, 260, 72);
+      p.line(340, 72, 380, 72);
+      p.line(420, 104, 420, 138);
+      nodes.forEach(([label, x, y], i) => {
+        const okNode = i === 4 && signState.valid;
+        const badNode = i === 4 && !signState.valid;
+        p.noStroke();
+        p.fill(okNode ? 22 : badNode ? 70 : 17, okNode ? 73 : badNode ? 28 : 22, okNode ? 49 : badNode ? 28 : 26);
+        p.stroke(okNode ? 54 : badNode ? 255 : 51, okNode ? 217 : badNode ? 107 : 64, okNode ? 130 : badNode ? 107 : 74);
+        p.rect(x - 43, y - 22, 86, 44, 7);
+        p.noStroke();
+        p.fill(okNode ? 54 : badNode ? 255 : 230, okNode ? 217 : badNode ? 107 : 237, okNode ? 130 : badNode ? 107 : 242);
+        p.textAlign(p.CENTER, p.CENTER);
+        p.text(label, x, y);
+      });
+      p.fill(157, 175, 186);
+      p.textAlign(p.LEFT, p.TOP);
+      p.text("s*G", 68, 144);
+      p.text(fmtPoint(signState.L), 68, 164);
+      p.text("R + e*Pub", 210, 144);
+      p.text(fmtPoint(signState.P), 210, 164);
+      p.fill(signState.valid ? 54 : 255, signState.valid ? 217 : 107, signState.valid ? 130 : 107);
+      p.text("equality: " + samePoint(signState.L, signState.P), 350, 214);
+    };
+  });
+
+  updateAsh();
+  updateEcc("add");
+  updateSignature(false);
+});
+</script>
+</body>
+</html>

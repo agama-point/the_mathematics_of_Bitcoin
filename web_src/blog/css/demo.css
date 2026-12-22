@@ -1,0 +1,143 @@
+/* F17 QC additions to style.css. The journal owns the reset, base palette,
+   body typography, links, focus styles and standard table presentation. */
+.demo-page {
+  --green: #6ce4b1;
+  --orange: #ffbc6b;
+  --blue: #78acff;
+  padding: 24px;
+}
+
+/* This lab uses the available viewport width rather than the article shell. */
+.demo-page > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.demo-page h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+.demo-page h2 { margin: 0 0 10px; font-weight: 500; }
+.demo-page p { max-width: 1000px; }
+.demo-page .sub, .demo-page .muted { color: var(--muted); }
+.demo-page .badge {
+  color: var(--green);
+  font: 12px monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.demo-page .setup, .demo-page .box, .demo-page .key-formulas {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.demo-page .setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 22px 0;
+}
+.demo-page .setup p { margin: 0; }
+.demo-page .setup input { width: 65px; }
+.demo-page button, .demo-page input, .demo-page select {
+  font: inherit;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 7px 12px;
+}
+.demo-page button { cursor: pointer; }
+.demo-page button:hover { border-color: var(--green); color: var(--green); }
+.demo-page .controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 16px 0;
+}
+.demo-page input[type=range] { width: 170px; padding: 0; accent-color: var(--green); }
+.demo-page .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 20px;
+}
+.demo-page .box { min-width: 0; }
+.demo-page .canvas { width: 100%; min-width: 0; }
+.demo-page canvas { display: block; max-width: 100%; height: auto !important; }
+.demo-page .formula {
+  color: var(--green);
+  font: clamp(17px, 2vw, 24px)/1.7 monospace;
+  overflow-wrap: anywhere;
+}
+.demo-page .result {
+  border-left: 3px solid var(--green);
+  padding: 16px;
+  background: #102a25;
+  margin-top: 18px;
+}
+.demo-page .legend { font-size: 13px; color: var(--muted); }
+/* Reuse the journal's .article-table; this four-column sample list is narrow. */
+.demo-page .samples { min-height: 70px; margin: 0; }
+.demo-page .samples table { min-width: 0; font-family: monospace; }
+.demo-page .actions { display: flex; justify-content: space-between; gap: 14px; margin: 24px 0; }
+.demo-page .error { color: #ff9292; }
+.demo-page > footer { display: block; margin-top: 30px; padding: 18px 0 0; font-size: 13px; }
+
+.demo-page .key-formulas { margin: 20px 0; }
+.demo-page .key-formulas h2 { font-size: 18px; }
+.demo-page .formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+.demo-page .formula-card { min-width: 0; padding: 14px; background: var(--bg); border-radius: 8px; }
+.demo-page .formula-card h3 { margin: 0 0 10px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.demo-page .equation { color: var(--green); font-size: 16px; overflow-x: auto; overflow-y: hidden; }
+.demo-page .equation .katex-display { margin: .8em 0; text-align: left; }
+.demo-page .equation .katex-display > .katex { text-align: left; }
+.demo-page .key-formulas .katex { font-size: 1.04em; }
+.demo-page .key-formulas p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.demo-page .reading { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.75; }
+.demo-page .reading h3 { margin: 0 0 10px; color: var(--orange); font-size: 17px; font-weight: 500; }
+.demo-page .reading p { margin: 12px 0; }
+.demo-page .reading-equation { overflow-x: auto; overflow-y: hidden; color: var(--green); }
+.demo-page .reading-equation .katex-display { margin: 12px 0; text-align: left; }
+.demo-page .reading-equation .katex-display > .katex { text-align: left; }
+.demo-page .example-summary { margin: 14px 0; color: var(--muted); max-width: 1100px; }
+.demo-page .example-summary strong, .demo-page .demo-live-value { color: var(--orange); }
+
+.demo-page .step-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.demo-page .step-links a { flex: 1; min-width: 220px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.demo-page .step-links a:hover { border-color: var(--green); }
+.demo-page .step-section { --step-accent: var(--blue); margin-top: 42px; padding-top: 26px; border-top: 5px solid var(--step-accent); scroll-margin-top: 90px; }
+.demo-page .step-orange { --step-accent: var(--orange); }
+.demo-page .step-green { --step-accent: var(--green); }
+.demo-page .step-heading { display: flex; gap: 22px; align-items: center; padding: 22px; margin-bottom: 22px; background: var(--panel); border-left: 6px solid var(--step-accent); border-radius: 0 12px 12px 0; }
+.demo-page .step-number { font: 700 clamp(46px, 6vw, 80px)/1 monospace; color: var(--step-accent); }
+.demo-page .step-eyebrow { font: 12px monospace; letter-spacing: 2px; color: var(--step-accent); margin-bottom: 6px; }
+.demo-page .step-heading h2 { margin: 0; font-size: clamp(23px, 3vw, 34px); }
+.demo-page .step-heading p { margin: 6px 0 0; color: var(--muted); }
+.demo-page .shared-controls { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+
+@media (min-width: 851px) {
+  .demo-page .shared-controls { position: sticky; top: 8px; z-index: 10; }
+  .demo-page .step-section { scroll-margin-top: 110px; }
+}
+@media (max-width: 850px) {
+  .demo-page .layout { grid-template-columns: 1fr; }
+  .demo-page { padding: 14px; }
+  .demo-page .setup { align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .demo-page .step-heading { padding: 16px; gap: 14px; }
+  .demo-page .step-section { scroll-margin-top: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

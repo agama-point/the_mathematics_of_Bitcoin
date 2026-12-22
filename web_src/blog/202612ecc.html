@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare Bitcoin’s secp256k1 with P-256 and five other curves. What do the December 2026 claims by Zhang and Kiltz mean for Bitcoin keys?">
+    <meta name="color-scheme" content="dark light">
+    <title>k1, r1 and the elliptic-curve story. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-12">December 2026</time><span>·</span><span class="tag">Cryptography</span>
+            </div>
+            <h1>
+              k1, r1 and the elliptic-curve story.
+            </h1>
+            <p class="deck">
+              What Bitcoin uses, what Chrome is changing and what the historical record actually supports.
+            </p>
+            <div class="meta">
+              AGAMAPOINT <span>·</span> 7–14 min read
+            </div>
+            <p class="source-note">Original source review: <time datetime="2026-12-07">7 December 2026</time>. The P-521 migration discussion was added on <time datetime="2026-12-11">11 December 2026</time> and is marked EDIT below.</p>
+          </header>
+          <div class="article-image">
+            <img src="./img/quantum.svg" alt="Abstract illustration of cryptography and quantum computing." width="640" height="400">
+          </div>
+          <div class="prose">
+            <p>
+              When studying Bitcoin, start by distinguishing <strong>secp256k1</strong> from <strong>secp256r1</strong>, also known as <strong>P-256</strong>. Similar names do not mean identical parameters, and a migration announcement is not proof of a cryptographic break.
+            </p>
+            <p>
+              <strong>Why k and r?</strong> In the <a href="https://www.secg.org/sec2-v2.pdf#page=9">SEC 2 naming convention</a>, the <code>k</code> in <code>secp256k1</code> stands for <em>Koblitz</em>. SEC 2 uses the term broadly here for a prime-field curve whose special structure makes certain calculations faster. The <code>r</code> in <code>secp256r1</code> stands for <em>random</em>. Anyone can check how the published seed leads to the curve coefficient <code>b</code>, though that check cannot tell us how the seed itself was chosen. The final <code>1</code> in both names is a sequence number.
+            </p>
+            <figure style="margin:32px 0">
+              <img src="img/ecc-k1-r1.svg" alt="On shared real axes, orange k1 appears to meet at the origin. Green r1 extends farther left and crosses the y-axis near plus and minus 2.03 times 10 to the power 38." width="1120" height="1040" loading="lazy" style="width:100%;height:auto;max-height:none">
+              <figcaption class="image-caption">Both equations are plotted over the real numbers with the same axis scales, using the full <a href="https://www.rfc-editor.org/rfc/rfc6090.html#appendix-D">P-256 constant b</a>. At this scale k1 appears to pass through the origin, although at x = 0 its two y-values are &plusmn;&radic;7. The inset shows the smooth turn of k1 near x = &minus;1.913. The cryptographic curves consist of discrete points over finite fields.</figcaption>
+            </figure>
+            <h2>
+              What the early discussion actually says
+            </h2>
+            <p>
+              On 9 January 2011, <a href="https://bitcointalk.org/index.php?topic=2699.0">Hal Finney raised concerns about secp256k1</a>: its special structure might someday enable an attack, and library support was limited. He suggested considering the more widely supported secp256r1. This was a discussion of perceived risk and compatibility, not a demonstrated weakness.
+            </p>
+            <p>
+              The <a href="https://plan99.net/~mike/satoshi-emails/thread3.html">Mike Hearn–Satoshi correspondence</a> adds a useful correction to the legend. On 10 January, Satoshi said he had not found guidance recommending a particular curve type and had simply selected one. The record does not establish a deliberate stand against NSA pressure. Nor does Finney’s post show that the NSA orchestrated distrust of k1.
+            </p>
+            <h2 id="glv">The shortcut Bitcoin waited nearly a decade to use</h2>
+            <p>
+              A month after questioning k1’s unusual structure, Finney put it to work. On 8 February 2011, he <a href="https://bitcointalk.org/index.php?topic=3238.0">published his code and benchmark</a>. In his tests, the shortcut made <strong>signature verification about 25% faster</strong>. He measured the verification step separately from the time it took to load blocks.
+            </p>
+            <p>
+              The trick is visible in k1’s equation, <code>y² ≡ x³ + 7 (mod p)</code>. Since <code>p ≡ 1 (mod 3)</code>, there is a field element β other than 1 whose cube is 1. Multiply x by β and the cube stays the same. The new point therefore lies on the same curve. On r1, the equation also contains a term in x, so the same trick fails.
+            </p>
+            <p>
+              This map is an <em>endomorphism</em>. For a point P = (x, y) on k1, we can write it in two equivalent ways.
+            </p>
+            <p><code>φ(P) = (βx mod p, y) = λP</code></p>
+            <p>
+              Here β acts on a coordinate modulo the field prime p, while λ is a matching cube root of unity modulo the group order n. The coordinate formula gives us λP for the cost of a single field multiplication.
+            </p>
+            <p>
+              To compute kP, the Gallant–Lambert–Vanstone (GLV) method splits a known 256-bit scalar k into two signed values of about 128 bits each. The verifier then computes <code>kP = k₁P + k₂φ(P)</code> in one pass, sharing the point doublings. The word <em>known</em> matters. Given only a public key, the verifier has no secret scalar to split. The two shorter values are not two independent puzzles an attacker can solve separately.
+            </p>
+            <p>
+              The wait was largely about a patent. In September 2020, after the GLV patent expired, <a href="https://github.com/bitcoin-core/secp256k1/pull/826">libsecp256k1 removed the slower alternative</a>. On 15 October 2020, <a href="https://github.com/bitcoin/bitcoin/pull/20147">Bitcoin Core merged the library update</a> that enabled GLV by default. Nodes could verify the same signatures faster without changing Bitcoin’s consensus rules.
+            </p>
+            <h2 id="half-generator">The strange case of half a generator</h2>
+            <p>GLV exploits the shape of the curve. This next curiosity depends on which point the designers chose as the standard generator G. What would it mean to take half of G? We want a point H that gives G when doubled under the group law. Simply halving the coordinates would give the wrong answer.</p>
+            <p>Because the group order n is odd, <code>H = ((n + 1) / 2)G</code>. Doubling H gives <code>nG + G = G</code>. Applying this calculation to the two generators in <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a> gives a striking difference.</p>
+            <ul>
+              <li>On <strong>secp256k1</strong>, the x-coordinate of H has 166 bits. Its DER integer payload takes 21 bytes.</li>
+              <li>On <strong>secp256r1 (P-256)</strong>, the x-coordinate of H has 254 bits. Its DER integer payload takes 32 bytes.</li>
+            </ul>
+            <p>For both points, the x-coordinate is smaller than n, so reducing it modulo n to obtain the ECDSA value r leaves it unchanged. The eleven-byte saving applies to this particular choice of point. Ordinary Bitcoin signatures use varying points.</p>
+            <p>That detail connects <a href="satoshi-nakamoto.html#curve-choice">Satoshi’s choice of curve</a> to <a href="202611pqbip.html#pqsb-length">a signature length check in Practical Quantum Safe Bitcoin</a>. The calculation alone cannot tell us why the curve designers chose this generator.</p>
+            <h2>
+              Simple equations, different parameters
+            </h2>
+            <p>
+              P-256 uses a different field prime and the equation <code>y² ≡ x³ − 3x + b (mod p)</code>. The linear term explains why multiplying x by β would change the right-hand side. Whether either curve is safer depends on the full parameters, the implementation and the available attacks. <a href="https://www.secg.org/sec2-v2.pdf">Standards for Efficient Cryptography 2 (SEC 2)</a> specifies both parameter sets.
+            </p>
+            <p>
+              Questions about how parameters were generated deserve scrutiny. But the sources here do not establish an NSA backdoor in P-256. A concern about provenance and a demonstrated method for recovering private keys are very different kinds of evidence.
+            </p>
+            <h2>
+              Seven curves and the schemes that use them
+            </h2>
+            <p>
+              This is a selected overview, not an exhaustive catalogue. Field size is not a claim of equivalent security strength. X25519, X448 and Ed25519 are scheme names; the table identifies the underlying curves as well.
+            </p>
+            <figure style="margin:32px 0">
+              <img src="img/ecc5.svg" alt="Cubic curve examples with faded neighbouring panels suggesting further curves. Bitcoin’s secp256k1 equation, y squared equals x cubed plus seven, is highlighted in orange; the middle example is singular." width="1440" height="800" loading="lazy" style="width:100%;height:auto;max-height:none">
+              <figcaption class="image-caption">Many curves share the same general form. Orange highlights the equation used by Bitcoin’s secp256k1, shown using the original schematic vector drawings; these are not exact numerical plots. Bitcoin computes over a finite field modulo p. The middle cubic is singular and is not an elliptic curve. The table below compares actual cryptographic curves and schemes.</figcaption>
+            </figure>
+            <div class="article-table" role="region" aria-label="Comparison of seven elliptic curves" tabindex="0">
+              <table>
+                <caption>Selected elliptic curves and their roles</caption>
+                <thead>
+                  <tr><th scope="col">Curve / scheme</th><th scope="col">Field size (bits)</th><th scope="col">Form</th><th scope="col">Typical role</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>secp256k1</td><td>256</td><td>Short Weierstrass</td><td>Bitcoin ECDSA and BIP-340 Schnorr signatures</td></tr>
+                  <tr><td>secp256r1 / NIST P-256</td><td>256</td><td>Short Weierstrass</td><td>ECDSA signatures and ECDH key agreement; widely deployed in web PKI</td></tr>
+                  <tr><td>secp384r1 / NIST P-384</td><td>384</td><td>Short Weierstrass</td><td>ECDSA and ECDH with larger parameters</td></tr>
+                  <tr><td>secp521r1 / NIST P-521</td><td>521</td><td>Short Weierstrass</td><td>ECDSA and ECDH with still larger parameters</td></tr>
+                  <tr><td>Curve25519 / X25519</td><td>255</td><td>Montgomery</td><td>X25519 key agreement, including in hybrid TLS designs</td></tr>
+                  <tr><td>edwards25519 / Ed25519</td><td>255</td><td>Twisted Edwards</td><td>Ed25519 signatures; related to Curve25519, but a different scheme</td></tr>
+                  <tr><td>Curve448 / X448</td><td>448</td><td>Montgomery</td><td>X448 key agreement with larger parameters</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Parameter and scheme references: <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a>, <a href="https://www.rfc-editor.org/rfc/rfc7748">RFC 7748 (X25519 and X448)</a>, <a href="https://www.rfc-editor.org/rfc/rfc8032">RFC 8032 (EdDSA)</a> and <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP 340 (Bitcoin Schnorr signatures)</a>. These are classical elliptic-curve systems, not post-quantum alternatives.
+            </p>
+            <aside class="callout callout-edit" aria-labelledby="ecdlp-heading" id="ecdlp-december">
+              <p class="callout-label">EDIT · <time datetime="2026-12-18">18 December 2026</time></p>
+              <h2 id="ecdlp-heading">Do the December papers change the choice between k1 and r1?</h2>
+              <p>Would switching to P-256 have spared Bitcoin the concern Hal Finney raised in 2011? The December papers address a problem shared by both curves. Their authors ask how much work a classical computer needs to recover a secret scalar from a public point.</p>
+              <h3>What is special about k1?</h3>
+              <p>Bitcoin’s curve has the short equation <em>y</em><sup>2</sup> ≡ <em>x</em><sup>3</sup> + 7 (mod <em>p</em>), where <em>p</em> = 2<sup>256</sup> − 2<sup>32</sup> − 977. The <a href="https://www.secg.org/sec2-v2.pdf">SEC 2 standard</a> gives the full parameters for both curves. The simplicity of the equation alone tells us little about the cost of recovering a key.</p>
+              <p>The symmetry behind <a href="#glv">GLV multiplication</a> also matters when estimating the cost of Pollard’s rho. <a href="https://ifca.ai/pub/fc14/paper_158.pdf">Bos and colleagues</a> discuss how curve symmetries can save a constant factor. The December papers make a broader claim about how the work grows as curves get larger.</p>
+              <h3 id="zhang-ecdlp">15 December · Zhang’s classical claim</h3>
+              <p>On 15 December 2026, Kaiyi Zhang, a postdoctoral researcher at Tsinghua University, released an AI-assisted preprint claiming a faster way to solve the elliptic curve discrete logarithm problem as key sizes grow. <a href="https://www.kaiyizhang.com/articles/discrete-logarithms.html">Zhang’s account</a> describes how he used AI to explore classical algorithms. The proposed method requires no quantum computer.</p>
+              <p><strong>Does it save work at 256 bits?</strong> An algorithm whose cost grows more slowly can start out so expensive that it only overtakes its competitors at much larger sizes. For <a href="#glv">Bitcoin’s secp256k1</a>, the initial assessments reported by <a href="https://bitcoinmagazine.com/news/ai-built-paper-claims-new-method-bitcoin">Bitcoin Magazine</a> put Zhang’s method behind established attacks. Zhang urged readers to stay calm. Adam Back described the computational demands of the recent crop of AI-assisted elliptic curve papers as “giga galactic”.</p>
+              <p>To illustrate the scale, the Bitcoin Security Consortium imagined a billion computers performing a trillion operations per second each. Even then, the work would take billions of years, <a href="https://coinness.com/en/news/1179766">according to CoinNess’s account of the assessment</a>. That thought experiment gives a sense of scale. It cannot predict how long Bitcoin keys will remain secure.</p>
+              <h3 id="kiltz-ecdlp">16 December · Kiltz’s revised bound</h3>
+              <p><a href="https://informatik.rub.de/kiltz/">Eike Kiltz of Ruhr University Bochum</a> co-designed Kyber and Dilithium, the schemes behind NIST’s ML-KEM and ML-DSA standards. His December paper concerns a different question about classical computation on elliptic curves.</p>
+              <p>One day after Zhang’s announcement, Eike Kiltz published a <a href="https://hexagonmath.org/pdf/2612.03048v1">preprint dated 16 December</a> claiming a further improvement in classical discrete logarithms on elliptic curves. The proposed time bound falls from Zhang’s <em>L<sub>q</sub>[1/2, √12]</em> to <em>L<sub>q</sub>[1/2, 2]</em>. Here <em>q</em> is the size of the underlying finite field.</p>
+              <p>The claim covers Bitcoin’s secp256k1. The bound describes how the work grows as the field gets larger. It cannot tell us the cost of recovering a particular 256-bit key. Kiltz says the hidden constants make the method impractical for both secp256k1 and NIST P-256. He identifies Pollard’s rho as the most efficient known classical method at that size.</p>
+              <p>Kiltz reports using AI to develop and check the proofs and says most of the work still awaits human scrutiny. Independent reviewers must first assess whether the argument holds. Even a confirmed proof would leave a separate question open. Can anyone demonstrate a practical advantage on Bitcoin’s curve? This paper reports no such result.</p>
+              <h3 id="galactic-algorithm">How can a faster algorithm still lose?</h3>
+              <p>Imagine two curves on a graph of running time against key size. One starts much higher but rises more slowly. It eventually crosses the other, perhaps far beyond any key size people use. Computer scientists sometimes call a method like that a <em>galactic algorithm</em>. The term is informal. The December bounds alone cannot tell us where the curves cross.</p>
+              <p>For a sense of scale, <a href="../one-byte-toy/index.html#k=3">One Byte Toy</a> lets you see every possible public point on one screen. At Bitcoin’s scale, the useful question is what anyone has demonstrated. Compare <a href="20261211apok.html#ecdlp-visuals">ECDLP.live’s illustrations and challenge records</a> with the <a href="202612fud.html#curves-lattices">security assessment for Bitcoin</a>.</p>
+              <h3>Would changing curves help?</h3>
+              <p>Moving from k1 to r1 would leave Bitcoin exposed to the same general discrete logarithm problem. A sufficiently capable quantum computer running Shor’s algorithm would also threaten both curves. The <a href="20261211apok.html#ecdlp-live-heading">record of actual computations</a> helps put those claims in perspective.</p>
+              <p>Recent results on structured lattices concern a separate mathematical problem. Applying them to either curve would require a demonstrated connection to elliptic curve discrete logarithms.</p>
+              <p>The <a href="https://cirg.org/statements/1/">30 November CIRG assessment</a> found no practical break of deployed ML-KEM or ML-DSA parameters. The reported algorithm improves as one mathematical parameter grows, while the standards increase a different one. See <a href="quantum-world.html#structured-lattices">why that distinction matters for post-quantum schemes</a> and <a href="202612hb.html">how the story reached Bitcoin</a>.</p>
+              <p>Return to <a href="202612fud.html#curves-lattices">the Bitcoin security overview</a> or explore <a href="202611pqbip.html#shrincs-submission">SHRINCS</a>, a signature proposal based on hashes.</p>
+            </aside>
+            <aside class="callout callout-edit" aria-labelledby="p521-edit-heading" id="p521-migration">
+              <p class="callout-label">EDIT · <time datetime="2026-12-11">11 December 2026</time></p>
+              <h2 id="p521-edit-heading">Beyond k1 and r1: P-521, and a migration we should not have to repeat</h2>
+              <p>The December discussion adds a larger curve to this comparison: <strong>P-521, also called secp521r1</strong>. It is an established standardised curve, newly proposed for this Bitcoin upgrade—not a newly invented curve. On <time datetime="2026-12-10">10 December 2026</time>, <strong>Pieter Wuille</strong> (sipa), a Bitcoin Core and libsecp256k1 contributor, explained the migration rationale on Delving Bitcoin:</p>
+              <blockquote>
+                <p>“I do want to be realistic here. A migration away from secp256k1 is an extremely ambitious goal, with no great chance of succeeding unscathed. But if we do succeed, I sure as hell hope we won’t need to go through the same thing again should secp256k1 and P-521 both break.”</p>
+              </blockquote>
+              <p class="image-caption">Pieter Wuille, <a href="https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485/1"><em>The need for an expectation of ECC disabling in new output types</em></a>, 10 December 2026. The quotation is a warning about migration risk, not an announcement of a demonstrated break.</p>
+              <p><strong>What does the larger curve buy?</strong> P-521 uses a 521-bit prime field, compared with the 256-bit fields of secp256k1 and P-256. <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a> specifies its parameters. A larger subgroup raises the cost of generic classical discrete-log attacks; the field size itself is not a security-bit count. This gives a larger classical margin under known attack models, without proving immunity to new cryptanalysis. A sufficiently capable quantum computer running Shor’s algorithm would still threaten P-521.</p>
+              <p>The <a href="https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338">7 December upgrade design, as subsequently edited</a>, combines a P2MR-style script tree with <strong>SHRINCS as its hash-based foundation</strong> and P-521 as an option for retaining useful ECC workflows. The revised design also permits hybrids involving secp256k1, so this is not simply a choice between replacing k1 with r1 or with P-521. Its ECC leaves can use P-521 or P-521+secp256k1; its PQC leaves include SHRINCS and hybrid alternatives. Hybrid checks require the included signatures together.</p>
+              <p>In his <a href="https://delvingbitcoin.org/t/exploring-p-521-for-bitcoin-bip-32-schnorr-and-musig2/3723">experimental libp521 project</a>, Olaoluwa Osuntokun used Lean 4 to check how the formulas for adding points on P-521 implement the curve&#8217;s group law. Our <a href="202612fud.html#p521-lean">discussion of formal verification</a> explains what still needs testing in the code.</p>
+              <p><strong>Why plan to disable the larger curve?</strong> Wuille argues that new ECC-only spending paths should come with an explicit expectation of retirement if P-521 breaks, while wallets retain a SHRINCS spending branch. The aim is to preserve a route for owners without another wholesale migration. Tripwire codifies that expectation; it cannot be relied on as an attacker-operated early-warning system. This remains a contested design choice, including whether disabling should be opt-in, rather than agreed or activated Bitcoin policy. See <a href="https://delvingbitcoin.org/t/the-need-for-an-expectation-of-ecc-disabling-in-new-output-types/3485">the original discussion and replies</a>.</p>
+              <p>For the spending paths and recovery trade-offs, continue with <a href="20261211upg.html">our upgrade design review</a>. For the separate SHRINCS specification (BIP 363) submitted on 10 December, see <a href="202611pqbip.html#shrincs-submission">the updated BIP overview</a>. A larger classical curve and a post-quantum signature scheme address different risks; neither proposal changes Bitcoin’s rules today. See also the <a href="202612gold.html#comparison">Golditree comparison of secp256k1, Decaf448, P-521 and SHRINCS</a>.</p>
+            </aside>
+            <h2>
+              What Chrome’s announcement changes
+            </h2>
+            <p>
+              On <strong>3 December 2026</strong>, Google announced that Chrome intends to stop trusting certificate chains containing a CA key using ECDSA P-256 from <strong>15 March 2027</strong>. Affected sites need a replacement chain whose CA keys do not use P-256. This concerns certificate-authority trust; it does not announce a Bitcoin change or prove a P-256 break. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Read Google’s announcement.</a>
+            </p>
+            <p>
+              Keep two TLS jobs separate. <strong>Key agreement</strong> establishes the connection’s shared secret; <strong>authentication</strong> establishes who the peer is. Google’s <a href="https://blog.google/chromium/advancing-our-amazing-bet-on-asymmetric/">23 May 2024 announcement</a> described hybrid post-quantum key exchange enabled in desktop Chrome 124. Its <a href="https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/">27 February 2026 plan</a> addressed post-quantum authentication using Merkle Tree Certificates. These are related migration efforts, not interchangeable claims.
+            </p>
+            <h2>
+              The shared quantum question
+            </h2>
+            <p>
+              A sufficiently capable quantum computer running Shor’s algorithm would threaten elliptic-curve discrete logarithms, including both k1 and r1. Switching between classical curves does not solve that problem. Meanwhile, <a href="202511obt.html">OBT’s tiny teaching curve</a> is deliberately easy to attack even classically: it illustrates the mathematics, not Bitcoin’s real security margin.
+            </p>
+            <p>
+              Study the parameters, read the primary sources and ask what has actually been demonstrated. A confident story about Satoshi or the NSA should never outrun the evidence.
+            </p>
+            <p>
+              For the proposed upgrade paths and their current status, see <a href="202611pqbip.html">Bitcoin’s post-quantum proposals: BIP 360, 361, 362 and beyond</a>.
+            </p>
+            <p>
+              Earlier foundations: <a href="202512f251.html">F251</a> lets you inspect the OBT example’s 251 finite points, modular inverses and additions. For the smaller first steps, <a href="202501f17.html">F17</a> explains the same operations on a grid with only 17 finite points; <a href="202511obt.html">the OBT introduction</a> places keys and signatures in the transaction workflow.
+            </p>
+            <p>
+              For a concrete key-recovery calculation, see <a href="202601shf17.html">Shor on F17 and F251</a>: hidden modular lines, Fourier samples and recovery of a private scalar from a public point, including non-invertible frequencies.
+            </p>
+            <p>
+              For a closer look at experimental claims, read <a href="202602qc56.html">the five-bit and six-bit ECC review</a>: the original quotations, the difference between group labels and public coordinates, noise baselines and the later 15-bit prize announcement.
+            </p>
+            <p>
+              For a broader December synthesis, see <a href="202612fud.html">Quantum, AI and Bitcoin</a>: experimental controls, k1 versus lattices, AI-assisted Riemann results and the distinction between VP ≠ VNP and P versus NP.
+            </p>
+            <p class="source-note">For a small curve where you can check each public key by hand, see <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy on GitHub</a>.</p>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="Related articles">
+          <a href="202611mb.html"><small>Related note</small>Study Bitcoin before the next scary headline.</a>
+          <a href="202612hb.html"><small>Related note</small>The honey badger still has to verify.</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

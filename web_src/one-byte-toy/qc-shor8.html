@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shor on F251 · One Byte Toy — AgamaPoint</title>
+  <link rel="icon" href="../blog/img/network.svg">
+  <link rel="stylesheet" href="../blog/css/style.css?v=legend1">
+  <link rel="stylesheet" href="lab.css">
+  <script src="../blog/js/theme.js"></script>
+  <script defer src="../blog/js/views.js?v=20261215"></script>
+  <style>
+    .brief, .steps, .links { display:grid; gap:24px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .brief { align-items:center }
+    .intro-art { display:block; float:right; width:45%; max-width:640px; margin:0 0 24px 32px }
+    .intro-art img { display:block; width:100%; height:auto }
+    .intro .brief { clear:both }
+    @media(max-width:850px) { .intro-art { float:none; width:100%; margin:0 auto 24px } }
+    .brief p { margin-bottom:0 }
+    .params { font:16px/1.9 monospace; border-left:2px solid var(--accent); padding-left:22px }
+    .params b { color:var(--accent) }
+    .stage { padding:clamp(16px,4vw,48px); background:radial-gradient(ellipse at center,#173648,#09111c 76%); color:#edf7ff; border:1px solid var(--line) }
+    #map { height:auto; aspect-ratio:1; cursor:crosshair; touch-action:pan-y }
+    #waves { height:clamp(150px,25vw,300px); cursor:auto; touch-action:auto }
+    .stage .row, #key { gap:12px; align-items:end }
+    .row input[type=number] { max-width:90px }
+    .stage input, .stage button { color:var(--text) }
+    .stage button.primary { color:var(--bg) }
+    .stage output, .stage a { color:#ffbe69 }
+    .stage a { display:inline-block; margin:12px }
+    .stage .handoff { border-left:2px solid #66d5ff; padding-left:14px; margin:20px 0 }
+    .stage strong:not(.gold) { color:#bcecff }
+    .panel { margin-top:24px }
+    .panel h3 { margin:0 0 12px }
+    #meter { height:6px; background:#344757 }
+    #meter div { height:100%; background:#66d5ff }
+    #error { color:var(--accent) }
+    .stage small { color:#bcd3de; font:13px/1.6 monospace }
+    .steps { grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px }
+    .presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0 }
+    .presets button { padding:12px 4px; display:grid; gap:5px; justify-items:center }
+    .presets b { font-size:22px }
+    .presets small { font:clamp(11px,3vw,14px) monospace }
+    .presets button[aria-pressed=true] { background:var(--accent); color:var(--bg); border-color:var(--accent) }
+    .steps button { padding:14px 6px; background:var(--panel); color:inherit; border:1px solid var(--line); cursor:pointer; font:inherit }
+    .steps button[aria-pressed=true], .steps button:hover { color:var(--accent); border-color:currentColor }
+    .stage p { margin:8px 0 16px; color:#d5e5ee; max-width:76ch }
+    .links { grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)) }
+    .links h3 { margin:0 0 14px; font-size:18px }
+    .links a { display:block; padding:8px 0; border-top:1px solid var(--line); line-height:1.45 }
+    .difficulty span, .links a[aria-describedby] { display:flex; gap:9px; align-items:baseline }
+    .difficulty span::before, .links a[aria-describedby]::before {
+      content:""; flex:none; width:.6em; height:.6em; border-radius:50%; background:var(--dot);
+    }
+    #intro, [aria-describedby="intro"] { --dot:#42b87a }
+    #neutral, [aria-describedby="neutral"] { --dot:#93989f }
+    #advanced, [aria-describedby="advanced"] { --dot:#ef5656 }
+    @media(max-width:720px) { .brief { grid-template-columns:1fr } .steps button { font-size:14px } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><a class="brand-home" href="index.html"><span class="brand-mark">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ OBT</small></div>
+    <nav aria-label="Main navigation"><a href="index.html">One Byte Toy</a><a href="../blog/index.html">Journal</a><button type="button" class="theme-toggle">Light</button></nav>
+  </header>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">One Byte Toy / 8-bit elliptic curve</div>
+      <h1>Shor on <em>F251</em></h1>
+      <aside class="callout" aria-labelledby="start-with-obt">
+        <p class="callout-label" id="start-with-obt">New to One Byte Toy?</p>
+        <p>Start with the <a href="./index.html">One Byte Toy (OBT) introduction</a>. Seeing how a private number becomes a public point makes it easier to follow how this demo works backwards. In OBT, each F251 coordinate fits in 8 bits. The numbers are small enough to picture, and the entire set of curve points fits on a single screen.</p>
+      </aside>
+      <p>Alice’s <strong>private key</strong> is a scalar <i>d</i>, a whole number that counts <a href="index.html#key-jumps">jumps on the elliptic curve</a>. Start at the identity point 𝒪. Each jump adds the same point G. After <i>d</i> jumps, the point you land on is her <strong>public key</strong>, Q = dG. You can <a href="../blog/202512f251.html#f251-grid-heading">follow the jumps on the F251 grid</a>.</p>
+      <p class="deck">Can you recover Alice’s private key from her public point?</p>
+      <a class="intro-art" href="index.html" aria-label="One Byte Toy home">
+        <img src="obt_shor.svg" width="640" height="540" fetchpriority="high" alt="Rotating F251 torus and sixteen waves that align into one orange wave.">
+      </a>
+      <p>We built this teaching model for our book <a href="../blog/202611mb.html"><cite>Matematika Bitcoinu</cite></a>. In the book we kept the equation of <a href="../blog/202612ecc.html">Bitcoin’s secp256k1 curve</a>, y² = x³ + 7, and replaced its 256-bit prime with 17. In <a href="../blog/202501f17.html">F17</a>, the finite field of 17 elements, coordinates run from 0 to 16. The whole curve fits on a grid you can draw by hand.</p>
+      <p><strong>Why 251 if a byte holds 256 values?</strong> In <a href="index.html">One Byte Toy (OBT)</a>, each coordinate fits in eight bits. That gives us 2⁸ = 256 values, from 0 to 255. We chose 251, the largest prime in that range, so every nonzero number has a modular inverse. That lets us divide when adding points. In <a href="../blog/202512f251.html">F251</a>, coordinates run from 0 to 250 and wrap back to zero at 251.</p>
+      <div class="brief">
+        <p>In the <a href="obt_lab.html">OBT Lab</a>, Alice uses her private key to sign a payment. Here we work backwards from G and Q. Shor’s algorithm looks for a repeating pattern in sums of these two public points. The direction of that pattern reveals <i>d</i>.</p>
+        <div class="params">y² ≡ x³ + 7 (mod 251)<br>G = (10, 76) · n = 252<br><span id="public"></span><br><b>Q = dG &nbsp; d = <span id="secret">?</span></b></div>
+      </div>
+      <nav><a href="#preview">Explore the steps ↓</a><a href="#reading">Articles &amp; code</a></nav>
+    </header>
+    <section id="preview">
+      <div class="eyebrow">Classical simulation · F251</div>
+      <h2>From public points to a private key</h2>
+      <p><strong>Where does 252 come from?</strong> Now we count jumps between points. Starting at the identity 𝒪 and adding G repeatedly, we first return to 𝒪 after 252 jumps. That’s why the simulation uses 252 for scalars and frequencies, while coordinates still wrap at 251.</p>
+      <div class="eyebrow">Choose a public key</div>
+      <div class="presets" role="group" aria-label="Guided examples">
+        <button data-case="A"><b>A</b>Two clues<small>(14, 50)</small></button>
+        <button data-case="B"><b>B</b>One shot<small>(114, 20)</small></button>
+        <button data-case="C"><b>C</b>Repeated clue<small>(122, 11)</small></button>
+      </div>
+      <p><strong id="active" aria-live="polite"></strong><br>Switching examples keeps your current step and resets the experiment. A follows our <a href="../blog/202601shf17.html#f251">F251 calculation (spoiler)</a>.</p>
+      <details id="custom"><summary>Use your own public point</summary>
+      <form class="row" id="key">
+        <label>Qx<input type="number" id="qx" value="14" min="0" max="250" required></label>
+        <label>Qy<input type="number" id="qy" value="50" min="0" max="250" required></label>
+        <button class="primary">Use point &amp; reset</button>
+      </form>
+      <div id="error" role="alert"></div>
+      </details>
+      <div class="steps" role="group" aria-label="Experiment step">
+        <button aria-pressed="true">01 · Grid</button>
+        <button aria-pressed="false">02 · Waves</button>
+        <button aria-pressed="false">03 · Recover</button>
+      </div>
+      <div class="stage">
+        <div id="grid" class="view">
+          <div class="pair">
+            <canvas id="map" width="756" height="756" aria-label="Grid of scalar pairs, columns a and rows b. Gold marks the identity."></canvas>
+            <div>
+              <strong class="gold">f(a, b) = aG + bQ</strong>
+              <p><strong>Start with G and Q.</strong> Each column adds one G and each row adds one Q. The numbers a and b count additions. They run from 0 to 251 because 252G = 𝒪, the identity point.</p>
+              <p>Start at (0, 0), where the sum is 𝒪. Set b to 1 to see Q, then change a to see how adding G moves the point. The white frame marks your selection. Zoom centres on it where possible.</p>
+              <label>Zoom <span id="scale"></span><input id="zoom" type="range" min="0" max="4" value="0"></label>
+              <div class="row"><label>Column a<input id="a" type="number" min="0" max="251" value="0"></label>
+              <label>Row b<input id="b" type="number" min="0" max="251" value="0"></label></div>
+              <small id="bounds"></small>
+              <output id="cell"></output>
+            </div>
+          </div>
+          <p><strong>Why the gold cells line up.</strong> Gold means aG + bQ = 𝒪. Moving up one row adds Q = dG, so moving back d columns cancels it. The grid wraps at the edges. We chose 𝒪 because the line passes through the origin. Another output point would shift the line without changing its direction.</p>
+          <p class="handoff"><strong>To step 02 →</strong> We take all 252 gold pairs (a, b), one per row. Each contributes one wave. Selecting a cell or zooming changes only your view.</p>
+          <button id="next">See interference →</button>
+        </div>
+        <div class="view" hidden>
+          <strong class="gold">Phase = 2π(ua + vb) / 252</strong>
+          <p><strong>From the grid.</strong> Each gold pair (a, b) sets the starting phase of a blue wave. The frequency indices u and v tell us how many turns the phase makes across the full width and height of the grid. Gold now shows the average of all 252 waves.</p>
+          <p>Start with <strong id="firstU"></strong>, the first guided frequency. We set v = 0 as a reference. Press <strong>Find peak</strong> to scan all 252 values of v, then <strong>v + 1</strong> to see the gold curve flatten. Speed changes only the animation.</p>
+          <canvas id="waves" width="1000" height="300" aria-label="Fourier waves and their mean"></canvas>
+          <div class="row">
+            <label>u<input id="u" type="number" min="0" max="251" value="6"></label>
+            <label>v<input id="v" type="number" min="0" max="251" value="0"></label>
+            <button id="peak">Find peak</button><button id="offset">v + 1</button>
+            <label>Speed <span id="rate"></span><input id="speed" type="range" min="1" max="20" value="5"></label>
+            <button id="play">Play</button>
+          </div>
+          <output id="amplitude"></output>
+          <p><strong>Why a peak survives.</strong> Between successive gold cells, a changes by −d and b by 1. The phase therefore advances by (v − ud)/252 turns. A whole number of turns brings every wave into alignment. Otherwise the waves cancel over the full line.</p>
+          <p class="handoff"><strong>To step 03 →</strong> A peak gives the equation ud ≡ v (mod 252). The next step uses this same calculation to collect fresh pairs. Exploring frequencies here leaves your sample history unchanged.</p>
+          <button id="recover">Collect samples →</button>
+        </div>
+        <div class="view" hidden>
+          <strong class="gold">u · d ≡ v (mod 252)</strong>
+          <p><strong>From the waves.</strong> Each surviving pair (u, v) gives one equation for the same secret d. Start with 251 possible keys. After each sample, keep only those that satisfy every equation so far. The blue bar shows the fraction remaining.</p>
+          <p id="lesson"></p>
+          <p><strong>Guided sample</strong> follows the chosen sequence. <strong>Draw sample</strong> models a random ideal measurement by choosing u uniformly from 0 to 251 and computing its peak v. Clear samples to start the sequence again.</p>
+          <div class="row"><button id="sample" class="primary">Draw sample</button><button id="guide">Guided sample</button><button id="clear">Clear samples</button></div>
+          <div id="meter" aria-hidden="true"><div></div></div>
+          <output id="result" aria-live="polite"></output>
+          <p id="reason"></p>
+          <pre id="history"></pre>
+          <p class="handoff"><strong>To signing →</strong> When one candidate remains, we multiply G by it and compare the result with the original Q. Only a match unlocks signing. The two searches below run independently.</p>
+          <button id="inspect">View last sample in waves</button>
+          <a id="signLink" href="#signing" hidden>Sign with the recovered key ↓</a>
+        </div>
+      </div>
+      <details><summary>What does this simulation compute?</summary>
+        <p>We enumerate the 252 multiples of G and match each −bQ to aG. This already contains enough information to read off d. For each sampled u we sum the complex phases over those 252 matches for every v. Only one v survives. The zero line gives the same probabilities as any shifted line.</p>
+        <p>We keep the nonzero scalars satisfying every sampled equation and check the last candidate against Q. This classical enumeration illustrates ideal Fourier sampling without quantum hardware, noise or a speed advantage.</p>
+      </details>
+      <div class="panel">
+        <h3>How far would guessing get us?</h3>
+        <p>Both searches receive the original Q and test whether a trial key times G equals Q. Random guesses can repeat. Ordered search starts at 1 and moves up to 251. Try one check, then a batch. Each search stops at its first match.</p>
+        <p>The Fourier row counts equations collected in step 03. A single sample here requires a classical scan of 252 frequencies, so fewer samples than guesses do not demonstrate a speed advantage.</p>
+        <div class="row"><button id="once">One check each</button><button id="batch">Up to 100 each</button><button id="resetCompare">Reset searches</button></div>
+        <output id="comparison" aria-live="polite"></output>
+        <small>After 100 independent guesses the chance of a hit is 1 − (250/251)¹⁰⁰ ≈ 32.9%. Ordered search never repeats a candidate.</small>
+      </div>
+      <div class="panel" id="signing">
+        <h3>Sign a new message as Alice</h3>
+        <p id="lock">Recover and verify d in step 03 to unlock signing.</p>
+        <p>Sign the example payment or write your own. ASH24 hashes the message and e is that hash modulo 252. The signer uses the recovered d and a toy nonce k to form R = kG and s = (k + ed) mod 252.</p>
+        <p>The verifier uses only Q, the message and the signature (R, s). Compare the two points below. They agree because sG = kG + edG = R + eQ. Press <strong>Append !</strong> to change the message while keeping the signature fixed.</p>
+        <label>Message · toy data only<input id="message" maxlength="256" value="Alice pays Bob 8 OBT"></label>
+        <div class="row"><button id="sign" class="primary" disabled>Sign with recovered key</button><button id="change" disabled>Append !</button></div>
+        <output id="proof" aria-live="polite"></output>
+        <small>Edit the message after signing to recheck the same signature. ESS251 uses a predictable nonce and a tiny challenge. Different messages can pass the same check. Never use this scheme for real funds.</small>
+      </div>
+    </section>
+    <section id="reading">
+      <div class="eyebrow">Further reading / AgamaPoint</div>
+      <h2>Explore the maths and code</h2>
+      <p>Next step · <a href="../blog/202602qc56.html">Compare the simulation with small quantum experiments →</a></p>
+      <p><a href="index.html">One Byte Toy overview</a> · <a href="obt_lab.html">OBT Lab</a> · <a href="../blog/index.html">All journal entries</a></p>
+      <div class="difficulty legend-box">
+        <div><strong>Reading difficulty</strong>:</div>
+        <span id="intro">Easy introduction</span>
+        <span id="neutral">Neutral</span>
+        <span id="advanced">Most demanding</span>
+      </div>
+      <div class="links">
+        <div>
+          <h3>Shor & the experiments</h3>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/202309qc.html">How Shor reaches a private key</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/202602qc56.html">Five bits, six bits — what counts?</a>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/202601shf17.html">Shor on F17 and F251</a>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/202601shf17.html#explorer">Try the working Fourier explorer</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/f17qc_algo.html">F17 · Waves to a private scalar</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/F17qc.html">Earlier F17 demonstration</a>
+        </div>
+        <div>
+          <h3>Curves & One Byte Toy</h3>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/202501f17.html">Explore F17</a>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/202501f17.html#modular-inverses">Modular inverses</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/202512f251.html">Inside the F251 curve</a>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/202511obt.html">One Byte Toy explained</a>
+          <a aria-describedby="intro" title="Easy introduction" href="https://agamapoint.com/bitcoin/one-byte-toy/">One Byte Toy overview and demo</a>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/202602obtw.html">OBT wallet</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/202512bbr.html">Bit Block Rithm</a>
+        </div>
+        <div>
+          <h3>Bitcoin & quantum computing</h3>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/202312qt.html">From small circuits to Bitcoin</a>
+          <a aria-describedby="intro" title="Easy introduction" href="../blog/2026bqw.html">Bitcoin in a quantum world</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/202611pqbip.html">Post-quantum proposals</a>
+          <a aria-describedby="neutral" title="Neutral" href="../blog/202612ecc.html">Bitcoin and the other curves</a>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/202612fud.html">Quantum, AI and Bitcoin</a>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/20261211bn254.html">BN254 and Bitcoin</a>
+          <a aria-describedby="advanced" title="Most demanding" href="../blog/20261211apok.html">Cryptocalypse</a>
+        </div>
+        <div>
+          <h3>GitHub</h3>
+          <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy · code and tables</a>
+          <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/f17qc_algo.lean">F17 calculation in Lean</a>
+          <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/f17qc.md">F17 · Mathematical notes</a>
+          <a href="https://github.com/agama-point/obt_wallet">OBT wallet</a>
+          <a href="https://github.com/agama-point/obt_app">OBT app</a>
+          <a href="https://github.com/agama-point/Bit-Block-Rithm">Bit Block Rithm</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span class="page-views" data-page-views="qc-shor8" aria-live="polite" hidden></span>
+  </footer>
+</div>
+<script src="../blog/js/obt_demo/ash24.js"></script>
+<script src="../blog/js/obt_demo/ess251.js"></script>
+<script src="qc-shor8.js"></script>
+</body>
+</html>

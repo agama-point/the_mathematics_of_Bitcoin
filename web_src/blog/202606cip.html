@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore the three OBT Core Ideas Papers: byte mnemonics, Toy32 addresses and signed UTXO transactions, with examples and links to the specifications.">
+    <meta name="color-scheme" content="dark light">
+    <title>CIP: three core ideas behind One Byte Toy. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-06">June 2026</time><span>·</span><span class="tag">Protocol design</span>
+            </div>
+            <h1>
+              CIP: three core ideas behind One Byte Toy.
+            </h1>
+            <p class="deck">
+              A BIP-inspired way to document a tiny protocol: encode a byte, name a public key and authorise a payment.
+            </p>
+            <div class="meta">
+              AGAMAPOINT <span>·</span> 8–16 min read
+            </div>
+          </header>
+          <div class="prose">
+            <p>A wallet becomes easier to understand when its rules can be read separately from its interface. The <a href="https://github.com/agama-point/obt_wallet">OBT Wallet repository</a> does this with three short <a href="https://github.com/agama-point/obt_wallet/tree/main/cip">Core Ideas Papers (CIPs)</a>: OBT Mnemonic, OBT Address and OBT Transaction. Together they describe a path from a one-byte value to a readable backup, a public address and a signed payment.</p>
+            <p>These papers belong to <a href="202511obt.html">One Byte Toy (OBT)</a>, the small educational environment connected to <a href="202512bbr.html">Bit·Block·Rithm (BBR)</a>. They give the <a href="202602obtw.html">browser wallet</a> a readable design reference and make its assumptions open to inspection.</p>
+            <h2>From BIP to CIP</h2>
+            <p>The useful analogy with Bitcoin Improvement Proposals is the habit of writing down a mechanism so that others can discuss and implement it. Here, CIP explicitly means <strong>Core Ideas Paper</strong>. It is a local OBT documentation format, not a Bitcoin proposal category. The repository names the three papers by topic; it does not assign them CIP numbers or define a BIP-style acceptance and activation process.</p>
+            <p>The scope is deliberately modest. The papers explain data layouts, transformations and checks using values small enough to calculate by hand. They are educational design outlines rather than complete production specifications. A mnemonic checksum, an address encoding and a transaction signature each answer a different question; keeping those boundaries visible is part of the lesson.</p>
+            <div class="article-table" role="region" aria-label="Comparison of the three OBT Core Ideas Papers" tabindex="0">
+              <table>
+                <caption>The three CIPs: inputs, outputs and the checks they provide.</caption>
+                <thead><tr><th scope="col">Paper / specification</th><th scope="col">Input → output</th><th scope="col">Core rule</th><th scope="col">What to remember</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_mnemonic.md">OBT Mnemonic</a></th><td>One byte → three words</td><td>Two data nibbles plus <code>(H + L) mod 16</code>, using a 16-word dictionary.</td><td>8 data bits; 4 checksum bits. Detects some transcription errors, adds no secret entropy.</td></tr>
+                  <tr><th scope="row"><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_address.md">OBT Address</a></th><td>Public point <code>[X, Y]</code> → <code>XXYY</code> → <code>a1…</code></td><td>Convert two bytes to padded 5-bit groups and map them to the Bech32 alphabet.</td><td>Current Toy32 has no Bech32 checksum. It encodes the public point directly.</td></tr>
+                  <tr><th scope="row"><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_transaction.md">OBT Transaction</a></th><td>Selected UTXO and payment → signed API payload</td><td>Hash <code>from|utxo_txid|to|amount</code> with ASH24; sign and check the ESS251 equation.</td><td>The signed message covers four fields. UTXO validity and spending rules require additional checks.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h2>OBT Mnemonic: one byte, three words</h2>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_mnemonic.md">mnemonic paper</a> starts with an integer from 0 to 255. Split its eight bits into two four-bit halves: the high nibble <code>H</code> and low nibble <code>L</code>. Each is an index from 0 to 15. A third index, <code>C = (H + L) mod 16</code>, supplies a checksum word.</p>
+            <p>The ordered dictionary is <code>amber, azure, bloom, comet, fjord, flora, forge, gecko, haven, ingot, lotus, onyx, realm, sepia, topaz, tulip</code>. Encoding selects words at positions H, L and C. Decoding looks those positions up, checks their sum and recovers the byte as <code>(H &lt;&lt; 4) | L</code>.</p>
+            <h3>The complete 4-bit dictionary</h3>
+            <p>For a related four-bit key example, see <a href="202501f17.html">F17: inverses, point addition and the restricted four-bit key set</a>. The 16 dictionary indices here are values 0–15; they are not a field F16. The linked curve uses coordinate arithmetic modulo 17.</p>
+            <div class="article-table article-table-compact" role="region" aria-label="Complete 4-bit mnemonic dictionary" tabindex="0">
+              <table>
+                <caption>All 16 four-bit values and their mnemonic words.</caption>
+                <thead><tr><th scope="col">Decimal</th><th scope="col">4-bit binary</th><th scope="col">Hex</th><th scope="col">Word</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">0</th><td><code>0000</code></td><td><code>0x0</code></td><td>amber</td></tr>
+                  <tr><th scope="row">1</th><td><code>0001</code></td><td><code>0x1</code></td><td>azure</td></tr>
+                  <tr><th scope="row">2</th><td><code>0010</code></td><td><code>0x2</code></td><td>bloom</td></tr>
+                  <tr><th scope="row">3</th><td><code>0011</code></td><td><code>0x3</code></td><td>comet</td></tr>
+                  <tr><th scope="row">4</th><td><code>0100</code></td><td><code>0x4</code></td><td>fjord</td></tr>
+                  <tr><th scope="row">5</th><td><code>0101</code></td><td><code>0x5</code></td><td>flora</td></tr>
+                  <tr><th scope="row">6</th><td><code>0110</code></td><td><code>0x6</code></td><td>forge</td></tr>
+                  <tr><th scope="row">7</th><td><code>0111</code></td><td><code>0x7</code></td><td>gecko</td></tr>
+                  <tr><th scope="row">8</th><td><code>1000</code></td><td><code>0x8</code></td><td>haven</td></tr>
+                  <tr><th scope="row">9</th><td><code>1001</code></td><td><code>0x9</code></td><td>ingot</td></tr>
+                  <tr><th scope="row">10</th><td><code>1010</code></td><td><code>0xA</code></td><td>lotus</td></tr>
+                  <tr><th scope="row">11</th><td><code>1011</code></td><td><code>0xB</code></td><td>onyx</td></tr>
+                  <tr><th scope="row">12</th><td><code>1100</code></td><td><code>0xC</code></td><td>realm</td></tr>
+                  <tr><th scope="row">13</th><td><code>1101</code></td><td><code>0xD</code></td><td>sepia</td></tr>
+                  <tr><th scope="row">14</th><td><code>1110</code></td><td><code>0xE</code></td><td>topaz</td></tr>
+                  <tr><th scope="row">15</th><td><code>1111</code></td><td><code>0xF</code></td><td>tulip</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>For <code>0xB7 = 183</code>, the two nibbles are 11 and 7; their sum modulo 16 is 2. The resulting phrase is therefore <strong>onyx gecko bloom</strong>. The current paper's worked example says “onyx forge bloom”, but its own dictionary assigns <code>forge</code> to 6. The <a href="https://github.com/agama-point/obt_wallet/blob/main/src/obt_mnemonic.ts">TypeScript implementation</a> agrees with the dictionary, so this article uses the corrected phrase.</p>
+            <h3>8-bit encoding: the beginning and the end</h3>
+            <p>Connect these byte values to <a href="202512f251.html">F251: the OBT curve, scalar ranges and eight-bit storage</a>. A byte can hold 256 values, while F251 coordinates use residues 0–250; valid private scalars depend on the base point's order. Encoding a byte as words does not establish that it is a valid curve key.</p>
+            <p>The table below applies the same dictionary to whole bytes. The third word is calculated from the first two indices; it does not encode additional input data.</p>
+            <div class="article-table" role="region" aria-label="First eight and last eight byte mnemonics" tabindex="0">
+              <table>
+                <caption>8-bit examples: the first eight and last eight of the 256 byte values. H and L are the data nibbles; C = (H + L) mod 16.</caption>
+                <thead><tr><th scope="col">Decimal</th><th scope="col">8-bit binary</th><th scope="col">Hex</th><th scope="col">H / L / C</th><th scope="col">Three-word mnemonic</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">0</th><td><code>00000000</code></td><td><code>0x00</code></td><td>0 / 0 / 0</td><td>amber amber amber</td></tr>
+                  <tr><th scope="row">1</th><td><code>00000001</code></td><td><code>0x01</code></td><td>0 / 1 / 1</td><td>amber azure azure</td></tr>
+                  <tr><th scope="row">2</th><td><code>00000010</code></td><td><code>0x02</code></td><td>0 / 2 / 2</td><td>amber bloom bloom</td></tr>
+                  <tr><th scope="row">3</th><td><code>00000011</code></td><td><code>0x03</code></td><td>0 / 3 / 3</td><td>amber comet comet</td></tr>
+                  <tr><th scope="row">4</th><td><code>00000100</code></td><td><code>0x04</code></td><td>0 / 4 / 4</td><td>amber fjord fjord</td></tr>
+                  <tr><th scope="row">5</th><td><code>00000101</code></td><td><code>0x05</code></td><td>0 / 5 / 5</td><td>amber flora flora</td></tr>
+                  <tr><th scope="row">6</th><td><code>00000110</code></td><td><code>0x06</code></td><td>0 / 6 / 6</td><td>amber forge forge</td></tr>
+                  <tr><th scope="row">7</th><td><code>00000111</code></td><td><code>0x07</code></td><td>0 / 7 / 7</td><td>amber gecko gecko</td></tr>
+                  <tr><th scope="row">…</th><td>…</td><td>…</td><td>…</td><td>Values 8–247 omitted</td></tr>
+                  <tr><th scope="row">248</th><td><code>11111000</code></td><td><code>0xF8</code></td><td>15 / 8 / 7</td><td>tulip haven gecko</td></tr>
+                  <tr><th scope="row">249</th><td><code>11111001</code></td><td><code>0xF9</code></td><td>15 / 9 / 8</td><td>tulip ingot haven</td></tr>
+                  <tr><th scope="row">250</th><td><code>11111010</code></td><td><code>0xFA</code></td><td>15 / 10 / 9</td><td>tulip lotus ingot</td></tr>
+                  <tr><th scope="row">251</th><td><code>11111011</code></td><td><code>0xFB</code></td><td>15 / 11 / 10</td><td>tulip onyx lotus</td></tr>
+                  <tr><th scope="row">252</th><td><code>11111100</code></td><td><code>0xFC</code></td><td>15 / 12 / 11</td><td>tulip realm onyx</td></tr>
+                  <tr><th scope="row">253</th><td><code>11111101</code></td><td><code>0xFD</code></td><td>15 / 13 / 12</td><td>tulip sepia realm</td></tr>
+                  <tr><th scope="row">254</th><td><code>11111110</code></td><td><code>0xFE</code></td><td>15 / 14 / 13</td><td>tulip topaz sepia</td></tr>
+                  <tr><th scope="row">255</th><td><code>11111111</code></td><td><code>0xFF</code></td><td>15 / 15 / 14</td><td>tulip tulip topaz</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Three words represent 12 bits of indices, but only eight bits are independent data. There are 256 valid byte phrases, not 4,096 independent secrets. A changed single word fails the checksum, while swapping the first two words preserves their sum and can silently change the decoded byte. This small checksum illustrates error detection without promising comprehensive protection.</p>
+            <p>The implementation rejects unknown words, incorrect word counts and checksum mismatches; it accepts case differences and surrounding whitespace. The paper also suggests encoding longer data as consecutive triplets: 16 bytes would require 48 words. This is a byte encoding, not BIP39 seed derivation, and a valid byte still needs separate checks before it is used as an elliptic-curve private scalar.</p>
+            <h2>OBT Address: a public point in Toy32</h2>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_address.md">address paper</a> begins with the public point <code>Q = kG = [X, Y]</code>. Each coordinate occupies one byte, written as two hexadecimal digits. Thus <code>[10, 76]</code> becomes <code>0a4c</code>. Unlike a Bitcoin address based on a public-key hash, this representation directly exposes both coordinates.</p>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/public/js/agama_bech32.js">Toy32 encoder</a> converts the bytes into five-bit values, pads the final group with zero bits, and selects characters from <code>qpzry9x8gf2tvdw0s3jn54khce6mua7l</code>. It prepends the human-readable prefix <code>a</code> and separator <code>1</code>. Two input bytes produce four payload characters, giving a six-character demo address.</p>
+            <p>For <code>0a4c</code>, the padded groups have values <code>1, 9, 6, 0</code>, mapping to <code>p, f, x, q</code>: <strong>a1pfxq</strong>. The paper's other example is <code>k = 123</code>, public point <code>[203, 68]</code>, hex <code>cb44</code>, and address <strong>a1edzq</strong>.</p>
+            <p>The visual resemblance to Bech32 does not imply the same validation. <code>hexa_to_toy32</code> adds no checksum. The library also contains a separate <code>hexa_to_bech32</code> function that does add one, but that is not the current Toy32 path.</p>
+            <p>The paper calls for checking the prefix, separator and alphabet before recovering the bytes. Its reverse helper <code>toy32_to_hexa</code> finds the last separator and checks payload characters, but does not itself enforce the expected prefix, public-key length or canonical padding. Applications must also validate the recovered curve point. Suggested extensions include a fixed prefix, network distinctions, a checksum and a payload version; these remain design options.</p>
+            <h2>OBT Transaction: exactly what gets signed</h2>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_transaction.md">transaction paper</a> connects the key and address rules to spending one selected UTXO. The sender chooses a previous output, a recipient and an amount. For the signed message, addresses use the four-digit public-key hex representation rather than the displayed Toy32 text:</p>
+            <p><code>raw = from|utxo_txid|to|amount</code></p>
+            <p>Its example is <code>0a4c|12|83ca|3</code>: sender <code>0a4c</code> authorises a payment of 3 OBT units to <code>83ca</code>, referring to input identifier <code>12</code>. The wallet computes <code>h = ASH24(raw)</code>, then calls <code>signToy(privateKey, h)</code>. Every verifier needs to reconstruct the same string, including field order and separators, before hashing it.</p>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/public/js/ess251.js">ESS251 implementation</a> uses the curve <code>y² = x³ + 7 (mod 251)</code>, base point <code>G = [10, 76]</code> and scalar modulus <code>n = 252</code>. The coordinate field modulus 251 and scalar modulus 252 have different roles. Writing the private scalar as d and the signing nonce as t, the construction is <code>R = tG</code>, <code>e = h mod n</code> and <code>s = (t + ed) mod n</code>.</p>
+            <p>With public point <code>Q = dG</code>, the verification equation is <strong><code>sG = R + eQ</code></strong>. Substitution explains why it works: <code>(t + ed)G = tG + e(dG)</code>. The returned signature object contains <code>r</code>, <code>s</code> and <code>R_point</code>, where r is the x-coordinate of R reduced modulo n.</p>
+            <p>There is an important transport boundary: <code>sig_to_hexa</code> serialises only r and s as two padded hex bytes, whereas the displayed verification equation uses the full R point. The CIP does not fully specify how a recipient reconstructs or selects R from that compact form. The wallet's local demonstration retains <code>R_point</code>; that check alone does not establish an independently complete wire-format verifier.</p>
+            <div class="article-table" role="region" aria-label="OBT broadcast payload fields" tabindex="0">
+              <table>
+                <caption>Fields sent by the wallet; compare them with the four-field signed message.</caption>
+                <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th><th scope="col">Relationship to the signature</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>from</code></th><td>Sender public-point hex</td><td>Included in raw.</td></tr>
+                  <tr><th scope="row"><code>to</code></th><td>Recipient public-point hex</td><td>Included in raw.</td></tr>
+                  <tr><th scope="row"><code>utxo_txid</code></th><td>Selected input identifier</td><td>Included in raw.</td></tr>
+                  <tr><th scope="row"><code>val1</code></th><td>Original UTXO value</td><td>Not explicitly included in raw; must be checked against the referenced output.</td></tr>
+                  <tr><th scope="row"><code>val2</code></th><td>Amount sent</td><td>Included as amount in raw.</td></tr>
+                  <tr><th scope="row"><code>sig_hex</code></th><td>Compact r and s signature encoding</td><td>The signature result, not a field of raw.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The <a href="https://github.com/agama-point/obt_wallet/blob/main/src/ts_obt_wallet.ts">wallet code</a> builds this payload and submits it through the BBR API. Signature verification checks an algebraic relation; accepting a spend also requires checking that the input exists, belongs to the sender, remains unspent and has enough value. The current raw message does not explicitly encode a fee, change output, version or locktime. The paper lists those and canonical serialisation as possible extensions.</p>
+            <h2>A small protocol you can inspect</h2>
+            <p>Try the three rules in sequence: encode a byte, derive a valid toy public point and its Toy32 address, then inspect a payment's exact raw string before hashing and signing. Change the payment amount and recompute the verification check. Separately, change an address character or swap mnemonic words to see why checksums, encodings and signatures provide different kinds of checks.</p>
+            <p>These are deliberately weak constructions. Besides the tiny key space and 24-bit hash, ESS251 derives its nonce from the public message hash alone. That exposes the nonce; whenever e is invertible modulo n, the equation gives <code>d = (s - t)e⁻¹ mod n</code>. The mechanism is useful for understanding signatures, not for protecting funds. Use toy values and test coins only.</p>
+            <p>Explore the curve on the <a href="https://agamapoint.com/bitcoin/one-byte-toy/">One Byte Toy page</a>, then follow a message through ASH24 hashing and ESS251 signature verification in OBT Lab.</p>
+            <p class="source-note">Sources: <a href="https://github.com/agama-point/obt_wallet/blob/main/README.md">OBT Wallet README</a>, <a href="https://github.com/agama-point/obt_wallet/blob/main/cip/README.md">CIP overview</a>, the three linked papers and implementation files. Reviewed against <a href="https://github.com/agama-point/obt_wallet/tree/b29c4d7b2154e92360ee367e1af6ec305cfb06a8">repository revision b29c4d7</a> on 9 December 2026. June 2026 is the journal entry's placement; this source snapshot includes later repository changes.</p>
+            <p class="source-note">For an overview of the projects that use these ideas, see <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy on GitHub</a>.</p>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="More articles">
+          <a href="202511obt.html"><small>Related note</small>One Byte Toy: Bitcoin ideas you can try.</a>
+          <a href="202512bbr.html"><small>Related note</small>Bit·Block·Rithm: inside the OBT playground.</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

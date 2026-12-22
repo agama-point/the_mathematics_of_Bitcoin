@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How Golditree would hide Bitcoin spending scripts, why Decaf448 is described as 223 or 224 bits, and how it compares with secp256k1, P-521 and SHRINCS.">
+    <meta name="color-scheme" content="dark light">
+    <title>Golditree and Bitcoin’s 224-bit headline. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="js/vendor/katex/katex.min.css">
+    <script src="js/vendor/katex/katex.min.js" defer></script>
+    <script src="js/vendor/katex/auto-render.min.js" defer></script>
+    <script src="js/md_math.js?v=20261207" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-12-16">16 December 2026</time><span>·</span><span class="tag">Protocol design</span>
+            </div>
+            <h1>Golditree and Bitcoin’s 224-bit headline.</h1>
+            <p class="deck">Alice moves her bitcoin to a new script tree. Her everyday key uses Decaf448. Her backup still uses secp256k1. Which key would an attacker target?</p>
+            <div class="meta">AGAMAPOINT <span>·</span> 5–10 min read</div>
+          </header>
+          <div class="article-image">
+            <img src="img/golditree.svg" width="850" height="430" alt="One script root with two alternative spending paths. Alice uses Schnorr448 for everyday spending and an older secp256k1 key for recovery.">
+            <p class="image-caption">An illustrative wallet policy. Either branch can spend the same coins. The output initially reveals only the root.</p>
+          </div>
+          <div class="prose" data-math>
+            <p>On 14 December 2026, Maxim Orlovsky introduced <a href="https://delvingbitcoin.org/t/golditree-a-modular-non-coercive-soft-fork-proposal-for-hardening-bitcoin-cryptography-6-draft-bips-bip-54/3663">Golditree</a>, a proposed Bitcoin soft fork. Its name combines the Goldilocks prime with a way of paying to a tree of scripts. The two ideas answer different questions. What can an observer learn before Alice spends? And how hard would it be to recover her signing key once the public key is known?</p>
+            <p><strong>Golditree is a proposal.</strong> This article examines the <a href="https://github.com/BP-WG/bips/tree/70632ea8f9050396e3f058d5c12528e4a9be995c">December draft snapshot</a>. The proposed rules would leave existing Bitcoin keys unchanged.</p>
+            <h2 id="p2st">1. What does Alice reveal?</h2>
+            <p>With <a href="https://bips.dev/341/">Taproot</a>, the output contains a public key. Even if Alice intends to spend through a script, an observer can see that output key. Golditree’s proposed Pay-to-Script-Tree (P2ST) output instead carries a 32-byte hash committing to the tree. There is no separate key path.</p>
+            <p>When Alice spends, she reveals the selected script, the data that satisfies it and a proof linking that script to the root. The proof can contain a hash of the sibling branch without disclosing its script. A key Alice has already published elsewhere remains public.</p>
+            <p>The proposed LeafScript rules retain secp256k1 checks and add Schnorr448 checks. A wallet could use the new output format with its existing signing algorithm. Hiding a key until spending and changing the mathematics behind the key are independent choices.</p>
+            <h2 id="decaf448">2. Why Decaf448?</h2>
+            <p>In <a href="https://delvingbitcoin.org/t/simply-modernized-bitcoin-cryptography/3459">post 8 of the design discussion</a>, Orlovsky explains his preference for a larger group outside the NIST P-series that preserves Schnorr constructions. He cites multisignature and threshold protocols such as MuSig and FROST. His preference about curve provenance is a design judgement. It provides no evidence of a weakness in P-521.</p>
+            <p>Decaf448 gives programmers a prime-order group built from Edwards448. Each element has a canonical 56-byte encoding. The field uses the Goldilocks prime</p>
+            <div class="math-equation">$$p = 2^{448} - 2^{224} - 1.$$</div>
+            <p>The field prime governs coordinate arithmetic. The group order $n$ counts the elements available for the discrete logarithm problem. If you have tried our <a href="../one-byte-toy/qc-shor8.html">Shor on F251 demo</a>, you have seen the same distinction with $p=251$ and $n=252$.</p>
+            <h2 id="golditree-224">3. Why do headlines say 224 bits?</h2>
+            <p><a href="https://www.rfc-editor.org/rfc/rfc7748.html#section-4.2">RFC 7748</a> describes Curve448 as targeting roughly 224 bits of classical security. Golditree quotes <strong>about 223 bits</strong> for Decaf448. We can reproduce the second estimate from the order in <a href="https://www.rfc-editor.org/rfc/rfc9496.html#section-5">RFC 9496</a>.</p>
+            <p>Given a public point $Q=dG$, a generic classical attack such as Pollard’s rho takes on the order of $\sqrt{n}$ group operations. Decaf448 has just under $2^{446}$ elements. Taking the square root halves the exponent.</p>
+            <div class="math-equation">$$\sqrt{2^{446}}=2^{223},\qquad \sqrt{2^{256}}=2^{128}.$$</div>
+            <p>The second estimate applies to Bitcoin’s secp256k1. The gap is about 95 bits, a factor of $2^{95}$ in generic group operation counts. Different groups have different costs per operation. These figures give neither a runtime in years nor a security rating for an entire wallet.</p>
+            <h2 id="comparison">4. Four choices for a signing policy</h2>
+            <div class="article-table" role="region" aria-label="Comparison of signature options" tabindex="0">
+              <table>
+                <caption>Generic classical discrete-log work for an exposed key, and the signature data a wallet would handle.</caption>
+                <thead><tr><th scope="col">Choice</th><th scope="col">Generic work</th><th scope="col">Signature</th><th scope="col">Role in Bitcoin</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">secp256k1</th><td>≈ 2<sup>128</sup></td><td>64 bytes</td><td>Today’s <a href="https://bips.dev/340/">BIP 340</a> Schnorr signatures</td></tr>
+                  <tr><th scope="row">Decaf448</th><td>≈ 2<sup>223</sup></td><td>112 bytes</td><td>Golditree’s proposed Schnorr448</td></tr>
+                  <tr><th scope="row">P-521</th><td>≈ 2<sup>260.5</sup></td><td>Depends on scheme and encoding</td><td>Optional ECC branch in the <a href="20261211upg.html#p521">7 December design</a></td></tr>
+                  <tr><th scope="row">SHRINCS</th><td>Hash-based, no elliptic-curve logarithm</td><td>548–4,619 bytes stateful or 5,777 stateless</td><td>Proposed post-quantum signatures</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="source-note">The curve estimates use the group orders in <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a> and RFC 9496. The P-521 figure is the square-root exponent, not a standard security category. Sizes refer to signatures alone, excluding scripts, proofs and optional sighash bytes. See the <a href="https://delvingbitcoin.org/t/golditree-a-modular-non-coercive-soft-fork-proposal-for-hardening-bitcoin-cryptography-6-draft-bips-bip-54/3663">Schnorr448 proposal</a> and the <a href="https://github.com/SHRINCS/shrincs-bip/blob/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8/SHRINCS.md">SHRINCS specification snapshot</a>.</p>
+            <p>For all three elliptic-curve choices, <a href="202309qc.html">Shor’s discrete-log algorithm</a> still applies on a sufficiently capable quantum computer. SHRINCS changes the underlying problem. Its compact signing mode introduces a different concern for Alice. If she restores her wallet on two devices, how does she prevent both from reusing the same signing state?</p>
+            <h2 id="recovery">5. Which branch would an attacker choose?</h2>
+            <p>Return to Alice’s two branches. Suppose her recovery script accepts a single signature from an old secp256k1 key. An observer who sees only the root cannot read that script. Now suppose Alice’s wallet descriptor leaks, revealing both public keys and enough information to reconstruct both spending paths.</p>
+            <p>An attacker can focus on the recovery key. Recovering it would satisfy the backup branch on its own. The everyday key could remain perfectly secret while the coins move. Requiring both signatures in a single branch would change that calculation, but Alice would also lose the ability to recover with just her backup.</p>
+            <p><strong>What would activation change?</strong> Existing coins would retain their original spending conditions. To benefit from Schnorr448, Alice would need to move funds to an appropriate new output and review every alternative route for spending it.</p>
+            <h2 id="roadmap">6. What would be activated together?</h2>
+            <p>The December proposal bundles P2ST, LeafScript and Schnorr448 verification with <a href="https://bips.dev/54/">BIP 54 consensus cleanup</a> in one proposed deployment. Separate wallet drafts cover signing and addresses. A later stage called Hashgrind would address hash-based signatures. Its inclusion on a roadmap gives no such protection to a Schnorr448 signature today.</p>
+            <p>That sequencing deserves scrutiny. Which parts could wallets test independently? What happens if the new output type is ready before hardware signers can reliably restore every branch? Those questions connect Golditree to our <a href="20261211upg.html#hybrid">review of hybrid spending policies</a> and <a href="202612fud.html#szabo-edit">Nick Szabo’s comments on upgrade decisions</a>.</p>
+            <aside class="callout">
+              <h3>Beyond Bitcoin</h3>
+              <p><a href="https://www.rfc-editor.org/rfc/rfc8731.html#section-3">SSH</a> specifies X448 for key exchange. <a href="https://www.rfc-editor.org/rfc/rfc9580.html#section-5.5.5.10">OpenPGP</a> specifies Ed448 signatures. Sharing a field does not make these protocols interchangeable with Schnorr448. Support in a particular SSH client or GnuPG release depends on its implementation.</p>
+              <p><a href="https://decaf448.org/">Decaf448 project</a> · <a href="https://github.com/BP-WG/bips/pull/1">Golditree draft revisions</a></p>
+            </aside>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="Related reading">
+          <a href="202612fud.html"><small>Evidence and context</small>QC, AI and cryptographic FUD</a>
+          <a href="20261211upg.html"><small>Alternative design</small>SHRINCS and P-521</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

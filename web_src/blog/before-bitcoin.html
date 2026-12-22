@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How a weekly classified ad helped people date digital documents, and why Bitcoin’s first block turns the idea around.">
+    <meta name="color-scheme" content="dark light">
+    <title>Before Bitcoin: The Blockchain Hidden in The New York Times — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=sn-sections-1">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta"><time datetime="2026-12">December 2026</time><span>·</span><span class="tag">Bitcoin history</span></div>
+            <h1>Before Bitcoin: The Blockchain Hidden in <em>The New York Times</em></h1>
+            <p class="deck">Suppose you had to prove that a file on your computer existed thirty years ago. Would you think to ask a librarian?</p>
+            <div class="meta">AGAMAPOINT <span>·</span> 4–8 min read</div>
+          </header>
+          <div class="prose">
+            <p>In 1995, an unusual advertisement began appearing in the classified pages of <em>The New York Times</em>. Under <a href="https://www.vice.com/en/article/what-was-the-first-blockchain/">“Notices &amp; Lost and Found”</a>, a company called Surety published a string of letters and digits. A week later, another string took its place.</p>
+            <p>Most readers could skip the ad without diminishing its value in the slightest. All they had to do was keep a copy of the paper.</p>
+            <nav class="article-contents sn-contents" aria-label="In this article">
+              <ol>
+                <li><a href="#digital-notary">A digital notary with a memory</a></li>
+                <li><a href="#one-ad">Four documents, one newspaper ad</a></li>
+                <li><a href="#two-directions">Two directions of time</a></li>
+              </ol>
+            </nav>
+            <section class="sn-part" aria-labelledby="digital-notary">
+              <p class="eyebrow">Part 1 of 3</p>
+              <h2 id="digital-notary">A digital notary with a memory</h2>
+              <p>Imagine two engineers who disagree about when a safety feature first appeared in a design. One produces a drawing dated March. The other insists the feature was added in June, after a prototype failed. The date printed on the drawing is easy to edit. So is the clock on the computer that saved it.</p>
+              <p>They need a witness who saw the March drawing. There is a catch. In March, the design was still confidential.</p>
+              <p>In <a href="https://doi.org/10.1007/BF00196791"><cite>How to Time-Stamp a Digital Document</cite></a> (1991), Bellcore researchers Stuart Haber and W. Scott Stornetta explored how to provide that witness. The engineer could keep the drawing private and send a timestamping service a <strong>hash</strong>, a short digital fingerprint of the file. Changing even a single dimension in the drawing would almost certainly produce a different fingerprint.</p>
+              <p>That still leaves the engineer trusting the service. What if someone persuaded it in June to issue a certificate dated March?</p>
+              <p>One of Haber and Stornetta’s proposals gave each certificate a link to earlier requests. The next customers would receive certificates that depended, in turn, on what came before. Slipping a new entry into March would leave the revised history at odds with copies already in other people’s hands.</p>
+              <p>That chain of linked records is the ancestor of Bitcoin’s blockchain in this story. The people using it had no coins to spend. They wanted evidence they could take away and check later.</p>
+            </section>
+            <section class="sn-part" aria-labelledby="one-ad">
+              <p class="eyebrow">Part 2 of 3</p>
+              <h2 id="one-ad">Four documents, one newspaper ad</h2>
+              <p>Publishing a separate fingerprint for every customer would soon fill the classifieds. In <a href="https://www.math.columbia.edu/~bayer/papers/Timestamp_BHS93.pdf">a paper published in 1993</a>, Dave Bayer, Haber and Stornetta applied an idea from Ralph Merkle. Arrange the fingerprints in a tree and publish one value for the whole batch.</p>
+              <aside class="callout" aria-labelledby="four-files">
+                <p class="callout-label">A simplified example</p>
+                <h3 id="four-files">What does the engineer need to keep?</h3>
+                <p>Let <strong>A</strong> be the fingerprint of the drawing. Three other customers supply <strong>B</strong>, <strong>C</strong> and <strong>D</strong>.</p>
+                <ol>
+                  <li>Hash A and B together to get <strong>AB</strong>. Do the same for C and D to get <strong>CD</strong>.</li>
+                  <li>Hash AB and CD together. The result is the <strong>root</strong> of the tree.</li>
+                  <li>Give the engineer B and CD, with their positions in the tree. These two values are the receipt for A.</li>
+                </ol>
+                <p>Years later, the engineer can hash the original drawing again, combine the result with B, then combine that result with CD. If the root matches the published value, the drawing checks out. The other three files can stay private.</p>
+              </aside>
+              <p>Now imagine 1,024 documents in a balanced tree. The engineer needs just ten neighbouring hashes, one at each level. Double the batch to 2,048 documents and the receipt grows by a single hash.</p>
+              <h3>The library’s part in the proof</h3>
+              <p>Haber and Stornetta <a href="https://www.surety.com/news/press-releases/surety-webinar-patent-evidence-creation">founded Surety Technologies in 1994</a>. In the commercial service, the weekly ad represented the accumulated history of Surety’s registry. The little four-file tree above illustrates just the batching step. A customer also needed evidence linking the batch to the published registry value.</p>
+              <p>That is where the librarian comes in. A bound volume of the newspaper preserves a copy of the value outside Surety’s control. Even if the company later changed its own records, the engineer could still compare the proof with the archived ad.</p>
+              <p>What would that settle? If the proof checks out against a March issue, the drawing already existed by then. Who drew it, who owned it and whether the design was safe are all separate questions.</p>
+            </section>
+            <section class="sn-part" aria-labelledby="two-directions">
+              <p class="eyebrow">Part 3 of 3</p>
+              <h2 id="two-directions">Two directions of time</h2>
+              <p>On the <a href="https://bitcoin.org/bitcoin.pdf#page=9">last page of the Bitcoin whitepaper</a>, Haber and Stornetta appear together in three of the eight references. Turn back to <a href="https://bitcoin.org/bitcoin.pdf#page=2">section 3</a> and there is the newspaper again. Satoshi uses it to explain how a timestamp server works.</p>
+              <p>In section 4, the newspaper drops out. Bitcoin needs a way for independent participants to agree on the order of payments, including cases where two payments try to spend the same coins. Miners link blocks through proof of work. Nodes check each block against Bitcoin’s rules and, among competing valid histories, follow the chain with the most accumulated work.</p>
+              <p>Yet when Satoshi created the very first block, a newspaper made one last appearance.</p>
+              <blockquote>Surety put a hash in a newspaper. Satoshi put a newspaper headline in a block.</blockquote>
+              <p>The <a href="https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp">genesis block</a> contains a headline about a bank bailout from the 3 January 2009 edition of London’s <em>The Times</em>. Different paper, different country, opposite direction of proof.</p>
+              <p>Surety’s ad tells us the drawing existed <strong>by the time the paper appeared</strong>. The London headline suggests that Satoshi assembled the block <strong>only once the wording was available</strong>. It gives us a clue about the earliest possible moment, without fixing the exact time.</p>
+              <p>Bayer, Haber and Stornetta described both directions in the opening lines of their paper. Sixteen years later, the first block of Bitcoin gave the second one a particularly memorable illustration.</p>
+              <p>One question remains. What else can we learn about the person who chose that headline? <a href="satoshi-nakamoto.html#what-we-know">Follow Satoshi’s trail through the emails, code and final forum post.</a></p>
+            </section>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="More articles">
+          <a href="satoshi-nakamoto.html"><small>Continue the story</small>Satoshi Nakamoto: the creator who disappeared.</a>
+          <a href="index.html"><small>The journal</small>All notes</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="448" viewBox="0 0 720 448" role="img" aria-labelledby="title desc">
+  <title id="title">F17 and F251 with F17 enlarged 2×</title>
+  <desc id="desc">The curve y² ≡ x³ + 7 modulo p has 17 finite points for p = 17 and 251 for p = 251. F17 is shown at twice the scale of F251.</desc>
+  <rect width="720" height="448" fill="#12171d" />
+  <g font-family="monospace">
+    <text x="30" y="65" font-size="24" fill="#e2e8ef">y² ≡ x³ + 7 mod p</text>
+    <path d="M30 92H264 M30 266H264" stroke="#35414b" />
+    <text x="100" y="218" font-size="19" fill="#a8bac9">17 × 17 <tspan fill="#626a73">(2×)</tspan></text>
+    <text x="30" y="397" font-size="19" fill="#a8bac9">251 × 251 <tspan fill="#f2a04b" font-size="36" dy="4">→</tspan></text>
+    <text x="28" y="163" fill="#64e3a2" font-family="Arial,sans-serif" font-size="54">F17</text>
+    <text x="28" y="348" fill="#f2a04b" font-family="monospace" font-size="62">F251</text>
+  </g>
+  <g id="f17" transform="translate(30 184)" fill="#64e3a2">
+    <rect width="54.4" height="54.4" fill="#0c1218" stroke="#64e3a2" stroke-opacity=".55" />
+    <!-- Artwork from blog/img/f17.svg scaled to 3.2 units per coordinate -->
+    <g transform="scale(0.1777777777778) translate(-279 -47)">
+      <path d="M288 56V344M288 344H576" stroke="#35393c" />
+      <path d="M306 56V344M288 326H576" stroke="#35393c" />
+      <path d="M324 56V344M288 308H576" stroke="#35393c" />
+      <path d="M342 56V344M288 290H576" stroke="#35393c" />
+      <path d="M360 56V344M288 272H576" stroke="#35393c" />
+      <path d="M378 56V344M288 254H576" stroke="#35393c" />
+      <path d="M396 56V344M288 236H576" stroke="#35393c" />
+      <path d="M414 56V344M288 218H576" stroke="#35393c" />
+      <path d="M432 56V344M288 200H576" stroke="#35393c" />
+      <path d="M450 56V344M288 182H576" stroke="#35393c" />
+      <path d="M468 56V344M288 164H576" stroke="#35393c" />
+      <path d="M486 56V344M288 146H576" stroke="#35393c" />
+      <path d="M504 56V344M288 128H576" stroke="#35393c" />
+      <path d="M522 56V344M288 110H576" stroke="#35393c" />
+      <path d="M540 56V344M288 92H576" stroke="#35393c" />
+      <path d="M558 56V344M288 74H576" stroke="#35393c" />
+      <path d="M576 56V344M288 56H576" stroke="#35393c" />
+      <circle cx="306" cy="254" r="13.4210526316" />
+      <circle cx="306" cy="128" r="13.4210526316" />
+      <circle cx="324" cy="218" r="13.4210526316" />
+      <circle cx="324" cy="164" r="13.4210526316" />
+      <circle cx="342" cy="344" r="13.4210526316" />
+      <circle cx="378" cy="200" r="13.4210526316" />
+      <circle cx="378" cy="182" r="13.4210526316" />
+      <circle cx="396" cy="236" r="13.4210526316" />
+      <circle cx="396" cy="146" r="13.4210526316" />
+      <circle cx="432" cy="290" r="13.4210526316" />
+      <circle cx="432" cy="92" r="13.4210526316" />
+      <circle cx="468" cy="308" r="13.4210526316" />
+      <circle cx="468" cy="74" r="13.4210526316" />
+      <circle cx="504" cy="326" r="13.4210526316" />
+      <circle cx="504" cy="56" r="13.4210526316" />
+      <circle cx="558" cy="272" r="13.4210526316" />
+      <circle cx="558" cy="110" r="13.4210526316" />
+    </g>
+  </g>
+  <g id="f251" transform="translate(295 23)" fill="#f2a04b">
+    <rect width="401.6" height="401.6" fill="#0c1218" stroke="#f2a04b" stroke-opacity=".55" />
+    <!-- Artwork from blog/img/f251.svg scaled to 1.6 units per coordinate -->
+    <g transform="scale(1.40350877193) translate(-289.43 -57.43)">
+      <g fill="#f2a04b">
+        <circle cx="290.00" cy="295.12" r="1.7" />
+        <circle cx="290.00" cy="104.74" r="1.7" />
+        <circle cx="292.28" cy="298.54" r="1.7" />
+        <circle cx="292.28" cy="101.32" r="1.7" />
+        <circle cx="299.12" cy="291.70" r="1.7" />
+        <circle cx="299.12" cy="108.16" r="1.7" />
+        <circle cx="301.40" cy="256.36" r="1.7" />
+        <circle cx="301.40" cy="143.50" r="1.7" />
+        <circle cx="302.54" cy="205.06" r="1.7" />
+        <circle cx="302.54" cy="194.80" r="1.7" />
+        <circle cx="304.82" cy="327.04" r="1.7" />
+        <circle cx="304.82" cy="72.82" r="1.7" />
+        <circle cx="305.96" cy="286.00" r="1.7" />
+        <circle cx="305.96" cy="113.86" r="1.7" />
+        <circle cx="307.10" cy="208.48" r="1.7" />
+        <circle cx="307.10" cy="191.38" r="1.7" />
+        <circle cx="310.52" cy="231.28" r="1.7" />
+        <circle cx="310.52" cy="168.58" r="1.7" />
+        <circle cx="311.66" cy="267.76" r="1.7" />
+        <circle cx="311.66" cy="132.10" r="1.7" />
+        <circle cx="313.94" cy="223.30" r="1.7" />
+        <circle cx="313.94" cy="176.56" r="1.7" />
+        <circle cx="315.08" cy="226.72" r="1.7" />
+        <circle cx="315.08" cy="173.14" r="1.7" />
+        <circle cx="319.64" cy="280.30" r="1.7" />
+        <circle cx="319.64" cy="119.56" r="1.7" />
+        <circle cx="320.78" cy="248.38" r="1.7" />
+        <circle cx="320.78" cy="151.48" r="1.7" />
+        <circle cx="321.92" cy="232.42" r="1.7" />
+        <circle cx="321.92" cy="167.44" r="1.7" />
+        <circle cx="323.06" cy="335.02" r="1.7" />
+        <circle cx="323.06" cy="64.84" r="1.7" />
+        <circle cx="325.34" cy="233.56" r="1.7" />
+        <circle cx="325.34" cy="166.30" r="1.7" />
+        <circle cx="327.62" cy="235.84" r="1.7" />
+        <circle cx="327.62" cy="164.02" r="1.7" />
+        <circle cx="328.76" cy="281.44" r="1.7" />
+        <circle cx="328.76" cy="118.42" r="1.7" />
+        <circle cx="332.18" cy="268.90" r="1.7" />
+        <circle cx="332.18" cy="130.96" r="1.7" />
+        <circle cx="333.32" cy="227.86" r="1.7" />
+        <circle cx="333.32" cy="172.00" r="1.7" />
+        <circle cx="336.74" cy="221.02" r="1.7" />
+        <circle cx="336.74" cy="178.84" r="1.7" />
+        <circle cx="339.02" cy="249.52" r="1.7" />
+        <circle cx="339.02" cy="150.34" r="1.7" />
+        <circle cx="347.00" cy="339.58" r="1.7" />
+        <circle cx="347.00" cy="60.28" r="1.7" />
+        <circle cx="350.42" cy="301.96" r="1.7" />
+        <circle cx="350.42" cy="97.90" r="1.7" />
+        <circle cx="351.56" cy="297.40" r="1.7" />
+        <circle cx="351.56" cy="102.46" r="1.7" />
+        <circle cx="353.84" cy="313.36" r="1.7" />
+        <circle cx="353.84" cy="86.50" r="1.7" />
+        <circle cx="356.12" cy="293.98" r="1.7" />
+        <circle cx="356.12" cy="105.88" r="1.7" />
+        <circle cx="357.26" cy="240.40" r="1.7" />
+        <circle cx="357.26" cy="159.46" r="1.7" />
+        <circle cx="358.40" cy="308.80" r="1.7" />
+        <circle cx="358.40" cy="91.06" r="1.7" />
+        <circle cx="359.54" cy="218.74" r="1.7" />
+        <circle cx="359.54" cy="181.12" r="1.7" />
+        <circle cx="361.82" cy="259.78" r="1.7" />
+        <circle cx="361.82" cy="140.08" r="1.7" />
+        <circle cx="364.10" cy="323.62" r="1.7" />
+        <circle cx="364.10" cy="76.24" r="1.7" />
+        <circle cx="365.24" cy="290.56" r="1.7" />
+        <circle cx="365.24" cy="109.30" r="1.7" />
+        <circle cx="368.66" cy="307.66" r="1.7" />
+        <circle cx="368.66" cy="92.20" r="1.7" />
+        <circle cx="370.94" cy="264.34" r="1.7" />
+        <circle cx="370.94" cy="135.52" r="1.7" />
+        <circle cx="373.22" cy="325.90" r="1.7" />
+        <circle cx="373.22" cy="73.96" r="1.7" />
+        <circle cx="374.36" cy="244.96" r="1.7" />
+        <circle cx="374.36" cy="154.90" r="1.7" />
+        <circle cx="377.78" cy="266.62" r="1.7" />
+        <circle cx="377.78" cy="133.24" r="1.7" />
+        <circle cx="378.92" cy="328.18" r="1.7" />
+        <circle cx="378.92" cy="71.68" r="1.7" />
+        <circle cx="381.20" cy="275.74" r="1.7" />
+        <circle cx="381.20" cy="124.12" r="1.7" />
+        <circle cx="382.34" cy="332.74" r="1.7" />
+        <circle cx="382.34" cy="67.12" r="1.7" />
+        <circle cx="383.48" cy="292.84" r="1.7" />
+        <circle cx="383.48" cy="107.02" r="1.7" />
+        <circle cx="384.62" cy="338.44" r="1.7" />
+        <circle cx="384.62" cy="61.42" r="1.7" />
+        <circle cx="385.76" cy="331.60" r="1.7" />
+        <circle cx="385.76" cy="68.26" r="1.7" />
+        <circle cx="392.60" cy="257.50" r="1.7" />
+        <circle cx="392.60" cy="142.36" r="1.7" />
+        <circle cx="394.88" cy="206.20" r="1.7" />
+        <circle cx="394.88" cy="193.66" r="1.7" />
+        <circle cx="398.30" cy="252.94" r="1.7" />
+        <circle cx="398.30" cy="146.92" r="1.7" />
+        <circle cx="399.44" cy="214.18" r="1.7" />
+        <circle cx="399.44" cy="185.68" r="1.7" />
+        <circle cx="404.00" cy="224.44" r="1.7" />
+        <circle cx="404.00" cy="175.42" r="1.7" />
+        <circle cx="405.14" cy="271.18" r="1.7" />
+        <circle cx="405.14" cy="128.68" r="1.7" />
+        <circle cx="407.42" cy="263.20" r="1.7" />
+        <circle cx="407.42" cy="136.66" r="1.7" />
+        <circle cx="408.56" cy="241.54" r="1.7" />
+        <circle cx="408.56" cy="158.32" r="1.7" />
+        <circle cx="409.70" cy="306.52" r="1.7" />
+        <circle cx="409.70" cy="93.34" r="1.7" />
+        <circle cx="410.84" cy="247.24" r="1.7" />
+        <circle cx="410.84" cy="152.62" r="1.7" />
+        <circle cx="413.12" cy="289.42" r="1.7" />
+        <circle cx="413.12" cy="110.44" r="1.7" />
+        <circle cx="415.40" cy="258.64" r="1.7" />
+        <circle cx="415.40" cy="141.22" r="1.7" />
+        <circle cx="416.54" cy="319.06" r="1.7" />
+        <circle cx="416.54" cy="80.80" r="1.7" />
+        <circle cx="417.68" cy="309.94" r="1.7" />
+        <circle cx="417.68" cy="89.92" r="1.7" />
+        <circle cx="418.82" cy="255.22" r="1.7" />
+        <circle cx="418.82" cy="144.64" r="1.7" />
+        <circle cx="419.96" cy="320.20" r="1.7" />
+        <circle cx="419.96" cy="79.66" r="1.7" />
+        <circle cx="421.10" cy="322.48" r="1.7" />
+        <circle cx="421.10" cy="77.38" r="1.7" />
+        <circle cx="423.38" cy="234.70" r="1.7" />
+        <circle cx="423.38" cy="165.16" r="1.7" />
+        <circle cx="426.80" cy="314.50" r="1.7" />
+        <circle cx="426.80" cy="85.36" r="1.7" />
+        <circle cx="429.08" cy="330.46" r="1.7" />
+        <circle cx="429.08" cy="69.40" r="1.7" />
+        <circle cx="430.22" cy="229.00" r="1.7" />
+        <circle cx="430.22" cy="170.86" r="1.7" />
+        <circle cx="431.36" cy="250.66" r="1.7" />
+        <circle cx="431.36" cy="149.20" r="1.7" />
+        <circle cx="432.50" cy="276.88" r="1.7" />
+        <circle cx="432.50" cy="122.98" r="1.7" />
+        <circle cx="433.64" cy="260.92" r="1.7" />
+        <circle cx="433.64" cy="138.94" r="1.7" />
+        <circle cx="437.06" cy="329.32" r="1.7" />
+        <circle cx="437.06" cy="70.54" r="1.7" />
+        <circle cx="438.20" cy="340.72" r="1.7" />
+        <circle cx="438.20" cy="59.14" r="1.7" />
+        <circle cx="439.34" cy="287.14" r="1.7" />
+        <circle cx="439.34" cy="112.72" r="1.7" />
+        <circle cx="441.62" cy="262.06" r="1.7" />
+        <circle cx="441.62" cy="137.80" r="1.7" />
+        <circle cx="442.76" cy="337.30" r="1.7" />
+        <circle cx="442.76" cy="62.56" r="1.7" />
+        <circle cx="443.90" cy="270.04" r="1.7" />
+        <circle cx="443.90" cy="129.82" r="1.7" />
+        <circle cx="445.04" cy="222.16" r="1.7" />
+        <circle cx="445.04" cy="177.70" r="1.7" />
+        <circle cx="449.60" cy="203.92" r="1.7" />
+        <circle cx="449.60" cy="195.94" r="1.7" />
+        <circle cx="450.74" cy="254.08" r="1.7" />
+        <circle cx="450.74" cy="145.78" r="1.7" />
+        <circle cx="453.02" cy="333.88" r="1.7" />
+        <circle cx="453.02" cy="65.98" r="1.7" />
+        <circle cx="455.30" cy="278.02" r="1.7" />
+        <circle cx="455.30" cy="121.84" r="1.7" />
+        <circle cx="456.44" cy="215.32" r="1.7" />
+        <circle cx="456.44" cy="184.54" r="1.7" />
+        <circle cx="457.58" cy="251.80" r="1.7" />
+        <circle cx="457.58" cy="148.06" r="1.7" />
+        <circle cx="459.86" cy="316.78" r="1.7" />
+        <circle cx="459.86" cy="83.08" r="1.7" />
+        <circle cx="463.28" cy="315.64" r="1.7" />
+        <circle cx="463.28" cy="84.22" r="1.7" />
+        <circle cx="464.42" cy="201.64" r="1.7" />
+        <circle cx="464.42" cy="198.22" r="1.7" />
+        <circle cx="465.56" cy="303.10" r="1.7" />
+        <circle cx="465.56" cy="96.76" r="1.7" />
+        <circle cx="467.84" cy="282.58" r="1.7" />
+        <circle cx="467.84" cy="117.28" r="1.7" />
+        <circle cx="468.98" cy="317.92" r="1.7" />
+        <circle cx="468.98" cy="81.94" r="1.7" />
+        <circle cx="470.12" cy="207.34" r="1.7" />
+        <circle cx="470.12" cy="192.52" r="1.7" />
+        <circle cx="472.40" cy="299.68" r="1.7" />
+        <circle cx="472.40" cy="100.18" r="1.7" />
+        <circle cx="475.82" cy="343.00" r="1.7" />
+        <circle cx="479.24" cy="272.32" r="1.7" />
+        <circle cx="479.24" cy="127.54" r="1.7" />
+        <circle cx="481.52" cy="239.26" r="1.7" />
+        <circle cx="481.52" cy="160.60" r="1.7" />
+        <circle cx="482.66" cy="274.60" r="1.7" />
+        <circle cx="482.66" cy="125.26" r="1.7" />
+        <circle cx="490.64" cy="200.50" r="1.7" />
+        <circle cx="490.64" cy="199.36" r="1.7" />
+        <circle cx="495.20" cy="216.46" r="1.7" />
+        <circle cx="495.20" cy="183.40" r="1.7" />
+        <circle cx="496.34" cy="279.16" r="1.7" />
+        <circle cx="496.34" cy="120.70" r="1.7" />
+        <circle cx="502.04" cy="312.22" r="1.7" />
+        <circle cx="502.04" cy="87.64" r="1.7" />
+        <circle cx="504.32" cy="273.46" r="1.7" />
+        <circle cx="504.32" cy="126.40" r="1.7" />
+        <circle cx="506.60" cy="238.12" r="1.7" />
+        <circle cx="506.60" cy="161.74" r="1.7" />
+        <circle cx="507.74" cy="219.88" r="1.7" />
+        <circle cx="507.74" cy="179.98" r="1.7" />
+        <circle cx="508.88" cy="246.10" r="1.7" />
+        <circle cx="508.88" cy="153.76" r="1.7" />
+        <circle cx="510.02" cy="211.90" r="1.7" />
+        <circle cx="510.02" cy="187.96" r="1.7" />
+        <circle cx="511.16" cy="217.60" r="1.7" />
+        <circle cx="511.16" cy="182.26" r="1.7" />
+        <circle cx="512.30" cy="284.86" r="1.7" />
+        <circle cx="512.30" cy="115.00" r="1.7" />
+        <circle cx="513.44" cy="288.28" r="1.7" />
+        <circle cx="513.44" cy="111.58" r="1.7" />
+        <circle cx="518.00" cy="209.62" r="1.7" />
+        <circle cx="518.00" cy="190.24" r="1.7" />
+        <circle cx="519.14" cy="324.76" r="1.7" />
+        <circle cx="519.14" cy="75.10" r="1.7" />
+        <circle cx="521.42" cy="265.48" r="1.7" />
+        <circle cx="521.42" cy="134.38" r="1.7" />
+        <circle cx="527.12" cy="225.58" r="1.7" />
+        <circle cx="527.12" cy="174.28" r="1.7" />
+        <circle cx="530.54" cy="230.14" r="1.7" />
+        <circle cx="530.54" cy="169.72" r="1.7" />
+        <circle cx="531.68" cy="296.26" r="1.7" />
+        <circle cx="531.68" cy="103.60" r="1.7" />
+        <circle cx="537.38" cy="321.34" r="1.7" />
+        <circle cx="537.38" cy="78.52" r="1.7" />
+        <circle cx="538.52" cy="242.68" r="1.7" />
+        <circle cx="538.52" cy="157.18" r="1.7" />
+        <circle cx="540.80" cy="305.38" r="1.7" />
+        <circle cx="540.80" cy="94.48" r="1.7" />
+        <circle cx="541.94" cy="236.98" r="1.7" />
+        <circle cx="541.94" cy="162.88" r="1.7" />
+        <circle cx="545.36" cy="210.76" r="1.7" />
+        <circle cx="545.36" cy="189.10" r="1.7" />
+        <circle cx="546.50" cy="341.86" r="1.7" />
+        <circle cx="546.50" cy="58.00" r="1.7" />
+        <circle cx="547.64" cy="213.04" r="1.7" />
+        <circle cx="547.64" cy="186.82" r="1.7" />
+        <circle cx="551.06" cy="304.24" r="1.7" />
+        <circle cx="551.06" cy="95.62" r="1.7" />
+        <circle cx="553.34" cy="243.82" r="1.7" />
+        <circle cx="553.34" cy="156.04" r="1.7" />
+        <circle cx="556.76" cy="300.82" r="1.7" />
+        <circle cx="556.76" cy="99.04" r="1.7" />
+        <circle cx="561.32" cy="202.78" r="1.7" />
+        <circle cx="561.32" cy="197.08" r="1.7" />
+        <circle cx="562.46" cy="336.16" r="1.7" />
+        <circle cx="562.46" cy="63.70" r="1.7" />
+        <circle cx="565.88" cy="311.08" r="1.7" />
+        <circle cx="565.88" cy="88.78" r="1.7" />
+        <circle cx="571.58" cy="283.72" r="1.7" />
+        <circle cx="571.58" cy="116.14" r="1.7" />
+      </g>
+    </g>
+  </g>
+</svg>

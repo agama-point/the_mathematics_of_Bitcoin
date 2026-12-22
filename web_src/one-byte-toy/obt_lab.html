@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBT Lab — AgamaPoint Bitcoin</title>
+  <link rel="icon" href="../blog/img/network.svg">
+  <link rel="stylesheet" href="../blog/css/style.css">
+  <link rel="stylesheet" href="lab.css">
+  <script src="../blog/js/theme.js"></script>
+  <script defer src="../blog/js/agama_functions.js"></script>
+  <script defer src="../blog/js/obt_demo/ash24.js?v=lab1"></script>
+  <script defer src="../blog/js/obt_demo/ess251.js"></script>
+  <script defer src="torus.js?v=keys2"></script>
+  <style>#key-view, #verify-view { touch-action:pan-y pinch-zoom; }</style>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><a class="brand-home" href="index.html"><span class="brand-mark">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ OBT Lab</small></div>
+    <nav aria-label="Main navigation"><a href="index.html">One Byte Toy</a><a href="../blog/index.html">Journal</a><button type="button" class="theme-toggle">Light</button></nav>
+  </header>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">One Byte Toy / ESS251 + ASH24</div>
+      <h1>OBT <em>Lab</em></h1>
+      <p class="deck">From a private key to a verified signature</p>
+      <p>Alice has an output worth 5 units and wants to pay Bob 3. Where do the other 2 go? Ignoring fees, Alice spends the whole output and creates two new ones. Bob receives 3 units and Alice gets 2 back as change.</p>
+      <p>This lab focuses on Alice’s signature. We simplify the payment to the message <code>Pay Bob 3</code>. Choose Alice’s private key, watch ASH24 turn the message into a 24-bit hash, then sign it with ESS251. Bob needs only the message, the signature and Alice’s public key to check her signature.</p>
+      <p>Now change the message Bob receives to <code>Pay Bob 2</code> and keep Alice’s original signature. Do the two paths on the torus still meet? All calculations run in your browser. Use toy data only.</p>
+      <nav aria-label="Lab steps"><a href="#keys">01 Keys</a><a href="#hash">02 Hash</a><a href="#sign">03 Sign</a><a href="#verify">04 Verify</a><a href="#experiments">05 Experiments</a></nav>
+    </header>
+    <section id="keys">
+      <div class="eyebrow">01 / Alice</div><h2>Choose a private key</h2>
+      <div class="pair">
+        <div>
+          <p>Each jump adds G = (10, 76). The private scalar d counts jumps from infinity. The white ring marks the public key Q.</p>
+          <label for="key">Private key d</label>
+          <input id="key" type="range" min="1" max="251" value="111">
+          <div class="fields">
+            <label>DEC<input id="dec" inputmode="numeric" maxlength="3"></label>
+            <label>HEX<input id="hex" maxlength="2"></label>
+            <label>BIN<input id="bin" inputmode="numeric" maxlength="8"></label>
+          </div>
+          <small id="key-error" role="status"></small>
+          <div class="row"><button id="random">Random</button><button id="step">+ G</button><button id="double">2Q</button><button id="reset">Reset</button></div>
+          <output id="pub"></output>
+          <details><summary>Show mathematics</summary>
+            <p>Coordinates satisfy y² ≡ x³ + 7 (mod 251). There are 251 finite points and the identity 𝒪. Scalars wrap at 252, so 252 ⋅ G = 𝒪. The identity cannot serve as a public key.</p>
+            <pre id="key-math"></pre>
+          </details>
+        </div>
+        <div class="plot">
+          <canvas id="key-view" aria-label="Public key on the F251 torus"></canvas>
+          <canvas id="flat" width="560" height="560" hidden aria-label="Public key on the F251 coordinate grid"></canvas>
+          <div class="row"><button id="mode">Show 2D</button><label><input id="lines" type="checkbox" checked> Lines</label><button id="rotate-key">Pause rotation</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="hash">
+      <div class="eyebrow">02 / ASH24</div><h2>Change one bit</h2>
+      <div class="pair">
+        <div>
+          <label for="message">Alice’s message</label><input id="message" value="Pay Bob 3" maxlength="128">
+          <div class="row"><button id="pin">Set baseline</button><button id="flip">Flip 1 bit</button><button id="undo">Restore baseline</button></div>
+          <p>Compare the current hash with the baseline. Orange squares mark changed bits. Flip changes one bit in the last UTF-8 byte.</p>
+        </div>
+        <div class="panel">
+          <small id="reference"></small><div class="bits" id="original"></div>
+          <output id="digest"></output><div class="bits" id="bits"></div><small id="difference"></small>
+        </div>
+      </div>
+      <details><summary>Show raw data and hash rounds</summary><p>UTF-8 input, then each two-byte block including padding and the three state bytes after its 16 rounds.</p><pre id="trace"></pre></details>
+    </section>
+    <section id="sign">
+      <div class="eyebrow">03 / Alice · ESS251</div><h2>Sign the message</h2>
+      <div class="pair">
+        <div>
+          <p id="draft"></p>
+          <p>The toy nonce k depends only on the hash. It is predictable. Never use this scheme with real keys or funds.</p>
+          <div class="row"><button class="primary" id="send">Sign &amp; send to Bob</button><a href="#verify">Go to Bob ↓</a></div>
+          <p id="notice" role="status"></p>
+          <output id="signature"></output>
+          <div class="row"><button id="next">Next step</button><button id="all">Show all steps</button></div>
+          <pre id="formula"></pre>
+        </div>
+        <div class="plot">
+          <canvas id="sign-view" aria-label="Generator, public key, nonce point and signature point"></canvas>
+          <div class="row"><span class="gold">G</span><span class="green">Q</span><span class="blue">R</span><span>s ⋅ G</span><button id="rotate-sign">Pause rotation</button></div>
+        </div>
+      </div>
+      <details><summary>Show raw data sent to Bob</summary><p>ESS251 verification here needs the full point R and scalar s. The older demo’s r is just the x-coordinate of R.</p><pre id="packet"></pre></details>
+    </section>
+    <section id="verify">
+      <div class="eyebrow">04 / Bob</div><h2>Do both paths meet?</h2>
+      <div class="pair">
+        <div>
+          <p id="sent"></p><label for="received">Received message</label><input id="received" maxlength="129">
+          <div class="row"><button id="tamper">Change message</button><button id="corrupt">Change s</button><button id="restore">Restore</button></div>
+          <pre id="public"></pre>
+          <output id="verdict" aria-live="polite"></output>
+          <p>The two rings show the results of Bob’s independent calculations. Matching points satisfy the signature equation. A changed message can still pass in this tiny group.</p>
+          <details><summary>Show mathematics</summary><pre id="proof"></pre><p>Alice computed s = k + e ⋅ d modulo 252. Distributing gives s ⋅ G = k ⋅ G + e ⋅ (d ⋅ G) = R + e ⋅ Q. Bob recomputes e from the received message.</p></details>
+        </div>
+        <div class="plot">
+          <canvas id="verify-view" aria-label="Two paths for the signature equation"></canvas>
+          <div class="row"><span class="gold">s ⋅ G</span><span class="blue">R + e ⋅ Q</span><button id="replay">Replay paths</button><button id="rotate-verify">Pause rotation</button></div>
+          <small>Paths use doubling and addition. The identity 𝒪 has no position on the torus.</small>
+        </div>
+      </div>
+    </section>
+    <section id="experiments">
+      <div class="eyebrow">05 / Experiments</div><h2>Two messages, one hash</h2>
+      <p>ASH24 has just 2²⁴ possible outputs. Hash a batch of numbered messages and look for the first repeated value. How many messages does it take?</p>
+      <div class="row"><button id="search">Find a collision</button><button id="use" disabled>Compare in Hash ↑</button><button id="trial" disabled>Sign first &amp; verify second ↑</button></div>
+      <output id="collision" aria-live="polite"></output>
+      <p>The last button replaces Alice’s draft and Bob’s copy with the two different messages. Will Bob accept the signature?</p>
+      <p>Next step · <a href="qc-shor8.html">Explore Shor’s algorithm on the same toy curve →</a></p>
+    </section>
+  </main>
+  <footer><a href="https://agamapoint.com/bitcoin/one-byte-toy/">← One Byte Toy overview and demo</a><a href="../blog/202512f251.html">F251 mathematics</a></footer>
+</div>
+</body>
+</html>

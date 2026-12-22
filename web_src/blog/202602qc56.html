@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review the 2025 five-bit and six-bit ECC demonstrations, their group encoding and statistical limitations, plus the later 15-bit claim and what remains unverified for OBT/F251.">
+    <meta name="color-scheme" content="dark light">
+    <title>Five bits, six bits: what counts as a quantum key break? — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="js/vendor/katex/katex.min.css">
+    <script src="js/vendor/katex/katex.min.js" defer></script>
+    <script src="js/vendor/katex/auto-render.min.js" defer></script>
+    <script src="js/md_math.js?v=20261207" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-02">February 2026</time><span>·</span><span class="tag">Experiment review</span>
+            </div>
+            <h1>Five bits, six bits: what counts as a quantum key break?</h1>
+            <p class="deck">
+              Small quantum experiments produced big headlines. Read the original claims, inspect the encoding and ask what the measurements actually establish.
+            </p>
+            <div class="meta">AGAMAPOINT <span>·</span> 8–16 min read</div>
+          </header>
+          <div class="article-image">
+            <img src="img/qc56.svg" alt="The 2025 reports: a five-bit preprint in July and a six-bit follow-up announced in September." width="850" height="380">
+            <p class="image-caption">The 2025 five-bit and six-bit reports. A bit count alone does not establish an end-to-end ECC attack or quantum advantage.</p>
+          </div>
+          <div class="prose" data-math>
+            <p class="source-note callout callout-edit"><strong class="callout-label">EDIT</strong><br>Article dated February 2026, reviewing the 2025 experiments. Later developments are separated in the <a href="#edit-2026">EDIT below</a>.</p>
+            <p>
+              “A quantum computer has cracked a miniature Bitcoin” is a memorable headline. The underlying reports are more specific: Steve Tippeconnic published a five-bit Shor-style experiment in July 2025 and announced a six-bit follow-up that September. They are relevant to the mathematics of public-key recovery, but their titles do not by themselves establish a general attack on elliptic-curve public coordinates. Start with the <a href="https://arxiv.org/abs/2507.10592">five-bit preprint</a> and the author’s <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">six-bit experiment page</a>.
+            </p>
+            <p>
+              For the mathematical target, see <a href="202601shf17.html">Shor on F17 and F251</a>: recover the scalar $d$ from a public point $Q=dG$. Here we ask a different question: what evidence shows that a particular hardware experiment actually carried out that recovery, and what work had already been done classically?
+            </p>
+            <aside class="callout">
+              <h3>Our One Byte Toy (OBT) challenge</h3>
+              <p>Given only the public curve parameters, the generator $G$ and the public point $Q$, recover the private scalar $d$. Then check the result independently by computing $dG$ and comparing it with $Q$.</p>
+            </aside>
+            <h2>1. The five-bit report</h2>
+            <p>
+              Tippeconnic’s preprint was submitted on 11 July 2025. It describes an experiment on IBM’s 133-qubit <code>ibm_torino</code>, using a 15-qubit circuit, an order-32 group and 16,384 measurement shots. The abstract reports a circuit deeper than 67,000 layers and a candidate scalar of 7. These are the author’s reported results, not an independent replication performed for this article. <a href="https://arxiv.org/abs/2507.10592">Original preprint and abstract</a>.
+            </p>
+            <blockquote>
+              <p>“classical post-processing revealed k = 7 in the top 100 invertible (a, b) results.”</p>
+            </blockquote>
+            <p class="image-caption">Steve Tippeconnic, <a href="https://arxiv.org/abs/2507.10592">five-bit paper, abstract</a>.</p>
+            <p>
+              The wording matters: a correct value appearing in a candidate list is a weaker statement than a unique, statistically significant recovery driven by quantum interference. The processor’s 133-qubit capacity is also different from the number of qubits used in this particular circuit. Neither number is the secret-key length.
+            </p>
+            <h2>2. The six-bit follow-up</h2>
+            <p>
+              The follow-up was publicly discussed in early September 2025. Its experiment page describes an 18-qubit circuit on the same backend, arithmetic in $\mathbb Z_{64}$, 16,384 shots, depth above 340,000 layers and candidate $k=42$. Its embedded execution log is dated 27 July 2025: the run date and the September announcement are different dates. <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">Experiment 76</a>; <a href="https://superpositions.com/t/breaking-6-bit-ecc/92">September discussion</a>.
+            </p>
+            <blockquote>
+              <p>“The code assumes precomputed scalar multiplication, abstracting away explicit coordinates.”</p>
+            </blockquote>
+            <p class="image-caption">Tippeconnic, <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">Experiment 76, group encoding</a>.</p>
+            <p>
+              The same page describes its success criterion:
+            </p>
+            <blockquote>
+              <p>“Declares success if k = 42 appears in the top 100.”</p>
+            </blockquote>
+            <p class="image-caption">Tippeconnic, <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">Experiment 76, classical post-processing</a>.</p>
+            <p>
+              Those two details are central to interpreting the result. The first concerns what problem was encoded; the second concerns whether a candidate’s appearance demonstrates a useful quantum signal.
+            </p>
+            <h2>3. Point coordinates and group labels are different inputs</h2>
+            <p>
+              In an ordinary ECC challenge, the attacker receives coordinate representations of $G$ and $Q$, knows the curve, and must find $d$. In the six-bit walkthrough the author instead gives modular labels $P\mapsto11$ and $Q\mapsto14$. <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">Published encoding</a>. With those labels, the scalar relation is already a small modular equation:
+            </p>
+            <div class="math-equation">$$11d\equiv14\pmod{64},\qquad11^{-1}\equiv35\pmod{64},\qquad d\equiv14\cdot35\equiv42\pmod{64}.$$</div>
+            <div class="article-table" role="region" aria-label="Public inputs and the calculation they require" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Input or task</th><th scope="col">Six-bit modular labels</th><th scope="col">OBT curve points</th></tr></thead>
+                <tbody>
+                  <tr><td>Generator</td><td>$P\mapsto 11$</td><td>$G=(x_G,y_G)$</td></tr>
+                  <tr><td>Public key</td><td>$Q\mapsto 14$</td><td>$Q=(x_Q,y_Q)$</td></tr>
+                  <tr><td>Equation</td><td>$11d\equiv14\pmod{64}$</td><td>$dG=Q$</td></tr>
+                  <tr><td>Solve using</td><td>Modular inverse</td><td>Elliptic-curve discrete logarithm</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              This calculation is our direct check of the published labels. It does not show that no quantum circuit ran. It shows why modular labels cannot automatically stand in for arbitrary public-point coordinates in a claim of end-to-end ECC key recovery. A scalable attack must construct its oracle efficiently from the actual public inputs, without first solving the discrete logarithm to assign the required labels. Merely avoiding a variable literally named “secret key” inside the circuit does not establish that property.
+            </p>
+            <p>
+              Even our <a href="202601shf17.html#explorer">public-point-only teaching explorer</a> does substantial classical work: it enumerates the tiny group before calculating Fourier sums. We disclose that cost. It illustrates the mathematics; it supplies no quantum speedup.
+            </p>
+            <h2>4. A correct candidate is not enough to distinguish signal from noise</h2>
+            <p>
+              Suppose, as a simple null model, that each candidate is an independent uniform draw from $N$ possible scalars. After $S$ draws, the probability of having seen a particular correct scalar at least once is
+            </p>
+            <div class="math-equation">$$\Pr(\text{at least one hit})=1-\left(1-\frac1N\right)^S.$$</div>
+            <p>
+              For $N=64$ and $S=100$, this is about 79.3%. For $N=32$, it is about 95.8%. These are illustrative calculations, <strong>not p-values for the published experiments</strong>: ranking measured bitstrings, correlations and filtering can change the relevant null distribution. They explain why “the right key appeared among many candidates” cannot, on its own, demonstrate quantum advantage or even a statistically resolved quantum contribution to the recovery.
+            </p>
+            <p>How often would 100 random guesses hit a fixed target? Each draw allows repeats. For the two curves we include every residue, even zero, to compare full group orders on the same terms.</p>
+            <div class="article-table" role="region" aria-label="Probability of at least one hit in 100 independent uniform draws" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Candidate space</th><th scope="col">Number of residues</th><th scope="col">Chance of a hit</th></tr></thead>
+                <tbody>
+                  <tr><td>F17 demo</td><td>18</td><td>99.7%</td></tr>
+                  <tr><td>Five bits</td><td>32</td><td>95.8%</td></tr>
+                  <tr><td>Six bits</td><td>64</td><td>79.3%</td></tr>
+                  <tr><td>F251 explorer</td><td>252</td><td>32.8%</td></tr>
+                  <tr><td>Eight bits</td><td>256</td><td>32.4%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A convincing analysis would compare the complete measured distribution with appropriate classical and noise controls, state the success rule before examining the data, account for candidate selection, and allow independent reproduction. Hardware job records establish that a circuit ran; they do not establish that quantum interference was responsible for finding the secret. In the contemporary <a href="https://superpositions.com/t/breaking-6-bit-ecc/92">discussion with Tippeconnic</a>, scalability was explicitly raised as an open question, including reference to Craig Gidney’s concerns.
+            </p>
+            <h2>5. What “five bits”, “six bits” and “eight bits” mean</h2>
+            <div class="article-table" role="region" tabindex="0" aria-label="Small group sizes and the OBT curve">
+              <table>
+                <thead><tr><th scope="col">Example</th><th scope="col">Relevant size</th><th scope="col">Interpretation</th></tr></thead>
+                <tbody>
+                  <tr><td>Five-bit report</td><td>Order 32</td><td>32 scalar residues in the reported model</td></tr>
+                  <tr><td>Six-bit report</td><td>Order 64</td><td>64 scalar residues in the reported model</td></tr>
+                  <tr><td>Our F17 explorer</td><td>$p=17$, $n=18$</td><td>Four-bit key subset is an additional restriction</td></tr>
+                  <tr><td>Our F251 explorer</td><td>$p=251$, $n=252$</td><td>251 non-identity multiples of the selected base</td></tr>
+                  <tr><td>Bitcoin</td><td>Large prime-order secp256k1 subgroup</td><td>A different scale and different group parameters</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The small reported group orders come from the <a href="https://arxiv.org/abs/2507.10592">five-bit abstract</a> and <a href="https://stevetipp.github.io/Qwork.github.io/experiment76.html">six-bit walkthrough</a>. For our parameters and complete point calculations, use <a href="202501f17.html">F17</a> and <a href="202512f251.html">F251</a>. Bitcoin’s actual curve parameters are specified in <a href="https://www.secg.org/sec2-v2.pdf">SEC 2</a>.
+            </p>
+            <p>
+              “Eight-bit Bitcoin” is our informal teaching shorthand, not a standard cryptographic security level. The <a href="202511obt.html">OBT introduction</a> explains the wider toy system. A modular-label experiment over an order-64 group is not an experimental recovery on the specific F251 curve, nor a break of the complete OBT signing workflow. All these tiny key spaces can be searched classically.
+            </p>
+            <h2>6. February 2026: what can we conclude about our eight-bit toy?</h2>
+            <p>
+              As of this February 2026 review, <strong>the five-bit and six-bit experiments discussed above do not establish an experimentally validated quantum break of our F251/OBT model.</strong> In that specific sense, “even our eight-bit toy has not been shown broken by these experiments” is a defensible conclusion. The sources examined here do not provide an independent validation of a quantum recovery on our exact F251 parameters.
+            </p>
+            <p>
+              Shor’s algorithm has a mathematical derivation; these experiments concern implementations and measurements, not a new proof of the theorem. To follow the key-recovery algebra yourself, continue with <a href="202601shf17.html">Shor on F17 and F251</a>. For the broader distinction between factorisation, elliptic-curve logarithms and real hardware requirements, see <a href="202309qc.html">our earlier Shor explanation</a> and <a href="202312qt.html">quantum threats</a>.
+            </p>
+            <aside class="callout callout-edit" id="edit-2026" aria-labelledby="edit-heading">
+              <p class="callout-label">EDIT · Later developments</p>
+              <h2 id="edit-heading">From 24 April 2026: the fifteen-bit announcement</h2>
+              <p class="source-note">Added and sources checked on <time datetime="2026-12-07">7 December 2026</time>. This material postdates the February article.</p>
+            <p>
+              We cannot turn the 2025 record into a timeless claim that nobody has reported anything beyond six bits. On 24 April 2026, Project Eleven announced a one-bitcoin Q-Day Prize awarded to Giancarlo Lelli for a claimed 15-bit elliptic-curve key recovery on publicly accessible quantum hardware. <a href="https://www.projecteleven.com/blog/project-eleven-awards-1-btc-q-day-prize-for-largest-quantum-attack-on-elliptic-curve-cryptography-to-date">Prize announcement</a>.
+            </p>
+            <blockquote>
+              <p>“Lelli derived a private key from its public key across a search space of 32,767 using a variant of Shor’s algorithm.”</p>
+            </blockquote>
+            <p class="image-caption"><a href="https://www.projecteleven.com/blog/project-eleven-awards-1-btc-q-day-prize-for-largest-quantum-attack-on-elliptic-curve-cryptography-to-date">Project Eleven, 24 April 2026</a>.</p>
+            <p>
+              That announcement is a record of what the prize organiser accepted and publicised. It is not, by itself, an independent demonstration of quantum advantage. The linked <a href="https://github.com/GiancarloLelli/quantum/blob/main/README.md">submission repository</a> deserves separate technical scrutiny: its current README labels several runs noise-dominated and acknowledges that random samples followed by classical public-key verification can recover toy secrets. It also reports a small control study with $p=0.121$, which it acknowledges is not significant at the conventional 0.05 threshold. The README is a later, evolving source; it should not be treated as a frozen description of the April submission.
+            </p>
+            <blockquote>
+              <p>“When shots &gt;&gt; n, random noise alone can recover d with high probability.”</p>
+            </blockquote>
+            <p class="image-caption">Lelli’s <a href="https://github.com/GiancarloLelli/quantum/blob/main/README.md">README, Quantum Signal vs Classical Noise</a>, reviewed 7 December 2026.</p>
+            <p>
+              This does not establish that every later result is invalid. It establishes why a larger advertised bit count and successful classical verification are not substitutes for a controlled analysis of the quantum contribution.
+            </p>
+            <p>
+              <strong>“No eight-bit ECC key has ever been recovered on quantum hardware” would be too broad.</strong> Later reports explicitly claim larger recoveries. Whether those recoveries demonstrate the intended quantum computation, rather than a toy encoding or classical candidate search, is a separate evidential question. Neither wording should suggest that an eight-bit secret is secure: classical recovery is already trivial.
+            </p>
+            </aside>
+            <aside class="callout callout-edit" id="edit-17bit" aria-labelledby="edit-17bit-heading">
+              <p class="callout-label">EDIT · The 17-bit claim, examined</p>
+              <h2 id="edit-17bit-heading">A recovered key does not establish a quantum discrete-log solution</h2>
+              <p class="source-note">Added on <time datetime="2026-12-07">7 December 2026</time>, discussing the April 2026 submission and subsequent controls. This is a further update to the February article.</p>
+              <p>
+                <strong>The experiment labelled “17-bit” was reported as having run on quantum hardware, and the private scalar was recovered. Those results did not establish that the intended quantum computation solved the discrete logarithm.</strong> Calling this simply a “quantum break” conflates a successful candidate check with evidence about how that candidate was obtained.
+              </p>
+              <h3>What was 17-bit?</h3>
+              <p>
+                Lelli’s <a href="https://github.com/GiancarloLelli/quantum/blob/main/README.md">experiment repository</a> includes a challenge labelled 17-bit with subgroup order $n=65\,173$. The label refers to the coordinate-field prime’s bit length. Since $2^{15}&lt;65\,173&lt;2^{16}$, the scalar residue space fits into <strong>16 bits</strong>. Field size, subgroup order and measured qubit count are separate quantities; “17-bit ECC” alone does not specify all three.
+              </p>
+              <h3>The random-output control</h3>
+              <p>
+                Yuval Adam replaced the IBM Quantum response with random bitstrings, retaining the downstream candidate extraction and the classical check $dG=Q$. His published control recovered the same challenge keys, including the 17-bit-labelled instance, for which he reports two successful recoveries in five attempts. This establishes that key recovery in this pipeline can succeed without the intended quantum computation. <a href="https://github.com/yuvadm/quantumslop/blob/25ad2e76ae58baa96f6219742459407db9dd17f5/URANDOM_DEMO.md">Control patch, commands and results at a fixed commit</a>.
+              </p>
+              <p>
+                To understand the scale, the simple independent-uniform-candidate model used above gives, for 20,000 candidates and $n=65\,173$,
+              </p>
+              <div class="math-equation">$$1-\left(1-\frac1{65\,173}\right)^{20\,000}\approx0.2643.$$</div>
+              <p>
+                A roughly 26.4% chance of at least one correct guess is not negligible. This illustrative baseline is not a significance test of the hardware data, but it explains why one verified key is insufficient evidence of a quantum contribution.
+              </p>
+              <h3>Gidney’s assessment</h3>
+              <p>
+                In his <a href="https://algassert.com/post/2601">25 April 2026 analysis</a>, Craig Gidney judged the circuit construction reasonable while identifying the same central failure: the random-output replacement produced results indistinguishable from the quantum outputs. His point was not that no circuit ran, but that obtaining the expected answer can have the wrong cause. His 26 April update records that the competition organisers acknowledged his criticism and advice.
+              </p>
+              <p>
+                <strong>The defensible conclusion is that small ECC keys were recovered in a workflow using quantum hardware, but this experiment did not demonstrate effective quantum ECDLP recovery beyond random candidate generation and classical verification.</strong> This is stronger than merely saying “no speed advantage was shown”: the control calls into question whether the intended quantum computation contributed measurable recovery signal at all. It does not refute Shor’s mathematical algorithm.
+              </p>
+              <p>
+                The precise mathematical term is the <strong>elliptic-curve discrete logarithm problem (ECDLP)</strong>: find $d$ from $Q=dG$. This differs from a modular multiplicative inverse. Our <a href="202601shf17.html">F17/F251 Shor walkthrough</a> explains the hidden subgroup and Fourier relation, while clearly identifying its own classical enumeration as a teaching method. A reported 17-bit-field experiment is also unrelated to saying that our field $\mathbb F_{17}$ itself has 17-bit coordinates: its modulus is the integer 17.
+              </p>
+            </aside>
+            <p class="source-note">To check which curve and generator define the OBT example, see <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy on GitHub</a>.</p>
+            <h2>Three questions for any reported key break</h2>
+            <ol>
+              <li><strong>Key recovery.</strong> Does the recovered scalar satisfy $dG=Q$?</li>
+              <li><strong>Quantum contribution.</strong> Did interference improve recovery compared with random outputs processed in the same way?</li>
+              <li><strong>Quantum advantage.</strong> Did the complete workflow outperform the best comparable classical method for the same task?</li>
+            </ol>
+            <aside class="callout">
+              <h2>Now try to break our toy key</h2>
+              <p>Start with the smaller F17 example. The public generator is $G=(15,13)$ and the public key is $Q=(10,15)$. Can you recover the private scalar?</p>
+              <p>Follow the waves, find the hidden line and use a surviving frequency pair to recover the key. Then check your answer against $Q$.</p>
+              <p><strong><a href="f17qc_algo.html">Launch the interactive Shor demo →</a></strong></p>
+              <p>This classical simulation computes ideal Fourier sums by enumerating the tiny group. It requires no quantum hardware.</p>
+            </aside>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="Earlier foundations">
+          <a href="202601shf17.html"><small>January 2026 · worked mathematics</small>Shor on F17 and F251</a>
+          <a href="202512f251.html"><small>December 2025 · inspect the toy curve</small>F251: inside the OBT curve</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F17 · Modular inverses</title>
+  <link rel="icon" href="img/network.svg" type="image/svg+xml">
+  <script src="js/p5.min.js" defer></script>
+  <script src="js/f17inv.js" defer></script>
+  <style>
+    :root { color-scheme: dark; --bg:#111519; --panel:#191f25; --line:#33404b; --text:#edf2f5; --muted:#a3b2bf; --green:#65dc9a; --orange:#f6a33d; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,sans-serif; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    h1 { margin:0; font-size:clamp(25px,3vw,40px); font-weight:500; }
+    a { color:var(--orange); }
+    .intro { color:var(--muted); max-width:780px; }
+    .clocks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+    .panel { min-width:0; padding:clamp(12px,2vw,28px); background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+    h2 { margin:0 0 4px; font-size:20px; font-weight:500; }
+    .hint { margin:0; color:var(--muted); font-size:14px; }
+    .canvas { width:100%; max-width:660px; margin:auto; }
+    canvas { display:block; max-width:100%; height:auto !important; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+    button,select { font:inherit; border:1px solid var(--line); border-radius:7px; background:#242f39; color:var(--text); padding:8px 18px; }
+    button { cursor:pointer; }
+    button:hover { border-color:var(--green); }
+    button:disabled { opacity:.45; cursor:default; }
+    #start { background:#164931; border-color:#347b53; }
+    :focus-visible { outline:2px solid var(--orange); outline-offset:4px; }
+    #status { color:var(--muted); font-size:14px; }
+    .result { min-height:100px; margin-top:12px; padding:16px; background:var(--bg); border-radius:8px; }
+    #equation { color:var(--green); font:clamp(18px,2vw,27px)/1.6 monospace; }
+    #explanation { color:var(--muted); margin:4px 0 0; }
+    footer { border-top:1px solid var(--line); margin-top:28px; padding-top:16px; color:var(--muted); font-size:13px; }
+    @media(max-width:760px) { body { padding:14px; } .clocks { grid-template-columns:1fr; gap:16px; } }
+  </style>
+</head>
+<body>
+  <header><h1>F17 · Modular inverses</h1><a href="index.html">← Journal</a></header>
+  <p class="intro">Seventeen residues, one multiplication rule. Select a number on the left clock, or press Start to visit 0 → 1 → … → 16 → 0. On the right, follow repeated additions of that number until the path reaches 1.</p>
+  <main class="clocks">
+    <section class="panel" aria-labelledby="input-heading">
+      <h2 id="input-heading">1. Choose a residue a</h2>
+      <p class="hint">F17 contains 0–16. The value 17 wraps back to 0.</p>
+      <div id="input-clock" class="canvas"></div>
+      <div class="controls">
+        <button id="start" type="button">Start</button><button id="stop" type="button" disabled>Stop</button>
+        <label for="residue">a =</label><select id="residue" aria-label="Selected residue"></select>
+        <span id="status" role="status">Paused at 0</span>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="inverse-heading">
+      <h2 id="inverse-heading">2. Find a⁻¹</h2>
+      <p class="hint">Each jump adds a modulo 17. The number of jumps to 1 is the inverse.</p>
+      <div id="inverse-clock" class="canvas"></div>
+      <div class="result" aria-live="polite" aria-atomic="true"><div id="equation"></div><p id="explanation"></p></div>
+    </section>
+  </main>
+  <footer>AgamaPoint · Experimental mathematics lab · <a href="202501f17.html">Explore the F17 article</a></footer>
+</body>
+</html>

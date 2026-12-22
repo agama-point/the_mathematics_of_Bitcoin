@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore Lean 4 examples for One Byte Toy, from elliptic curves and signatures to a proof for two-byte ASH24 messages and a three-byte collision.">
+    <meta name="color-scheme" content="dark light">
+    <title>Lean: from Bitcoin calculations to checked proofs. — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-06">June 2026</time><span>·</span><span class="tag">Formal verification</span>
+            </div>
+            <h1>
+              Lean: from Bitcoin calculations to checked proofs.
+            </h1>
+            <p class="deck">
+              Start with small numbers, state exactly what should hold, and let a proof assistant check the argument.
+            </p>
+            <div class="meta">
+              AGAMAPOINT <span>·</span> 7–14 min read
+            </div>
+          </header>
+          <div class="article-image">
+            <img src="img/lean.svg" alt="Lean line logo above the words Bitcoin mathematics, checked step by step" width="640" height="400">
+          </div>
+          <div class="prose">
+            <p>A calculation can show that a particular example works. A proof can establish a precisely stated property for every input covered by its assumptions. <a href="https://lean-lang.org/">Lean</a> lets us put executable definitions and checked proofs in the same language. Our <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/lean">Bitcoin mathematics experiments in Lean</a> use <a href="202511obt.html">One Byte Toy (OBT)</a> to ask two questions. When must different messages have different hashes? When can Bob accept a message Alice never signed?</p>
+            <h2>What is Lean?</h2>
+            <p>Lean is an open-source programming language and interactive proof assistant. You can define data types and functions, run programs, and state mathematical theorems. A proof is represented as a term whose type is the proposition being proved. Lean checks that term rather than relying on a persuasive explanation in prose.</p>
+            <p>In practice, the editor shows the current goal and available hypotheses. Tactics such as <code>rw</code> (rewrite), <code>simp</code> (simplify) and <code>induction</code> help construct proofs. These tools can automate steps, while the resulting proof is checked by Lean's kernel. The guarantee still depends on the statement, definitions and assumptions: proving the wrong specification does not fix a mistaken model.</p>
+            <p><a href="https://leanprover-community.github.io/">Mathlib</a> provides a large community library of formalised mathematics. Our current executable OBT examples use Lean 4 without Mathlib. Some examples in the repository's broader <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/lean_cz.md">Czech introduction</a> do use it, so the introductory guide and the standalone demo have different dependencies.</p>
+            <h2>First steps with Lean</h2>
+            <p>Start with <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/hello_world.lean">hello_world.lean</a>. Its two lines print a greeting so you can check your setup before trying a proof.</p>
+            <p><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/example1.lean">example1.lean</a> starts with natural-number addition and multiplication. It reuses existing associativity and commutativity theorems, then combines rewriting steps with <code>calc</code>. The statements hold for arbitrary natural numbers; printed examples such as <code>7 + 5 = 5 + 7</code> only illustrate them.</p>
+            <p><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/example2.lean">example2.lean</a> defines a binary tree with values at its leaves and a recursive mirror function. Structural induction proves that mirroring twice restores every finite tree. Another proof shows that mirroring a tree of natural numbers preserves the sum of its leaves. This is a useful bridge from an abstract theorem to a property of a program we have written.</p>
+            <p>The statement matters as much as the proof. A function that leaves a tree unchanged also satisfies the double-mirroring property. That property alone does not specify the intended mirror operation. Learning to choose sufficient properties is part of learning formal verification.</p>
+            <h2>Step one: put OBT arithmetic under the microscope</h2>
+            <p>The reusable <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/obt/ecc.lean">obt/ecc.lean</a> library models <code>y² = x³ + 7 (mod 251)</code>, with generator <code>G = (10, 76)</code> and scalar modulus 252. These are the same small numbers explored in our <a href="202512f251.html">F251 article</a>. Coordinate arithmetic modulo 251, scalar arithmetic modulo 252 and byte arithmetic modulo 256 are three different operations.</p>
+            <p>Coordinates use <code>Fin 251</code>, a type that carries a bound: its values lie between 0 and 250. A point is either an affine pair or the point at infinity. That type does not by itself establish curve membership; the separate <code>onCurve</code> proposition supplies that condition. Similarly, the constructor reduces coordinates modulo 251 instead of rejecting an out-of-range input.</p>
+            <p>The model implements modular arithmetic, inverses, point addition, doubling and double-and-add scalar multiplication. It separates <code>mulRaw</code>, which does not reduce the input scalar, from <code>mul</code>, which reduces modulo 252. This distinction prevents a circular cycle check: computing <code>mul 252 G</code> would turn the scalar into zero before any point arithmetic. The cycle proof instead uses <code>mulRaw 252 G</code>.</p>
+            <div class="article-table" role="region" aria-label="Current Lean proof scope" tabindex="0">
+              <table>
+                <caption>Selected statements in the OBT sources: what is checked and where the boundary lies.</caption>
+                <thead><tr><th scope="col">Property</th><th scope="col">Coverage</th><th scope="col">Boundary</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Modular inverses</th><td>Every nonzero element of <code>Fin 251</code> times its computed inverse gives 1.</td><td>Zero is excluded; the implementation maps its inverse to zero.</td></tr>
+                  <tr><th scope="row">Generated points</th><td>All 252 multiples in one generator cycle satisfy the curve equation.</td><td>Not a general proof of closure for every pair of valid points.</td></tr>
+                  <tr><th scope="row">Generator cycle</th><td><code>252G = O</code>; no smaller positive multiple is O, using unreduced multiplication.</td><td>Does not independently prove a complete count of all curve points or all group laws.</td></tr>
+                  <tr><th scope="row">Identity and cancellation</th><td>Identity laws for every representable point; cancellation for all generated multiples.</td><td>The cancellation result covers that finite generator range.</td></tr>
+                  <tr><th scope="row">Signature examples</th><td>One signature verifies; hash + 1 fails; hash + 252 succeeds.</td><td>No proof of signing correctness for every key and hash, or of cryptographic security.</td></tr>
+                  <tr><th scope="row">Equal hash remainders</th><td>For any public point and signature, equal remainders modulo 252 produce identical verification results.</td><td>A general limitation of this toy verification equation.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/test_obt.lean">test_obt.lean</a> file uses <code>by decide</code> for decidable finite propositions. A quantifier over <code>Fin 252</code> covers all 252 values, rather than a random sample. These proofs are checked by the kernel; the file uses neither <code>sorry</code> nor <code>native_decide</code>. Other statements use symbolic reduction and rewriting. The few concrete associativity and commutativity examples are not general group-law proofs.</p>
+            <h2>A proof can make a weakness explicit</h2>
+            <p>The signature demonstration takes the numeric hash <code>h = 0x06eab2 = 453298</code> as an input. With secret 111 it derives public point <code>(114, 20)</code>, nonce 3, signature point <code>R = (41, 144)</code> and scalar <code>s = 249</code>. Verification compares <code>sG</code> with <code>R + eQ</code>, where <code>e = h mod 252 = 202</code>. Both sides are <code>(41, 107)</code>.</p>
+            <p>The original hash verifies, and increasing it by one fails for this example. Increasing it by 252 succeeds: the remainder, and therefore the challenge, is unchanged. The general theorem <code>same_challenge_same_verification</code> captures that behaviour for arbitrary public points, signatures and equal-remainder hashes. This proves a limitation of the model, not an ASH24 collision: the experiment changes a numeric hash, without finding two messages with identical ASH24 output.</p>
+            <p>The Lean signature stores R and s directly. It omits the unused r field from the reference object, so it is not a formalisation of the wallet's compact signature wire format. The <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/obt_lean.md">English OBT guide</a> also records differences between reference implementations, including their generators and treatment of infinity.</p>
+            <aside class="callout callout-edit" id="edit-ash24" aria-labelledby="ash24-heading">
+              <p class="callout-label">EDIT <time datetime="2026-12">December 2026</time></p>
+              <h2 id="ash24-heading">ASH24 in Lean: two bytes, three bytes and a collision</h2>
+              <p>What changes when we give Alice one more byte? Lean proves that two distinct messages of exactly two bytes always have different ASH24 digests. With three bytes, we can show precisely where two different inputs become indistinguishable.</p>
+              <ul>
+                <li><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/obt/ash24.lean">obt/ash24.lean</a> implements padding and 16 mixing rounds per block. The proof <code>undo_round</code> reverses a round. The theorem <code>two_bytes_injective</code> uses that reversibility to rule out collisions for two-byte inputs.</li>
+                <li><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/example_ash24.lean">example_ash24.lean</a> prints the six register states for <code>Pay Bob 3</code>, signs the digest and shows what happens when Bob receives <code>Pay Bob 2</code>.</li>
+                <li><a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/test_ash24.lean">test_ash24.lean</a> proves a concrete collision and checks its effect on verification. Running the file also tests ten UTF-8 examples, padding and signatures.</li>
+              </ul>
+            </aside>
+            <h2>Where the two messages meet</h2>
+            <p>For a two-byte message, the first block puts the two input bytes into separate registers by XOR. Different inputs leave different states. The remaining padding blocks are identical for every message of that length. Since the mixing rounds are reversible, those distinct states stay distinct.</p>
+            <p>Now try two three-byte inputs, written here in hex. The second block brings a new message byte into the calculation. Watch the difference disappear <em>before</em> its first mixing round.</p>
+            <div class="article-table" role="region" aria-label="ASH24 collision trace in hexadecimal" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Stage</th><th scope="col"><code>0A EC 4C</code></th><th scope="col"><code>0D 24 44</code></th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">After the first block</th><td><code>BD 4D 4D</code></td><td><code>B5 4D 45</code></td></tr>
+                  <tr><th scope="row">XOR mask for the second block</th><td><code>4C 80 CC</code></td><td><code>44 80 C4</code></td></tr>
+                  <tr><th scope="row">After XOR</th><td><strong>F1 CD 81</strong></td><td><strong>F1 CD 81</strong></td></tr>
+                  <tr><th scope="row">Final digest</th><td><code>FC0089</code></td><td><code>FC0089</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The two masks differ by exactly the same bits as the two incoming states. XOR cancels the difference. From that point on, both calculations have the same state and the same remaining input.</p>
+            <p>For a text example, open <a href="../one-byte-toy/obt_lab.html#experiments">OBT Lab</a> and choose <strong>Find a collision</strong>, then <strong>Sign first &amp; verify second</strong>. In the first batch, <code>OBT 1 / 943</code> and <code>OBT 1 / 3667</code> both hash to <code>8A84A7</code>. Bob accepts the second message because the full 24-bit digests already agree, even before reduction modulo 252. The <a href="202511hash.html">ASH24 walkthrough</a> explains how the three registers work.</p>
+            <h2>Try the current examples</h2>
+            <p>Follow the <a href="https://lean-lang.org/install/">official Lean installation guide</a>, then open the cloned repository's <code>lean</code> directory. The <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/README.md">project README</a> gives the workflow. From that directory, in PowerShell:</p>
+            <pre style="overflow-x:auto;padding:16px;background:var(--panel);font-size:14px"><code>lean --version
+lean --run hello_world.lean
+lean --run example1.lean
+lean --run example2.lean
+New-Item -ItemType Directory -Force .build/obt | Out-Null
+$env:LEAN_PATH = ".build"
+lean -o .build/obt/ecc.olean obt/ecc.lean
+lean -o .build/obt/ash24.olean obt/ash24.lean
+lean --run test_obt.lean
+lean --run example_ash24.lean
+lean --run test_ash24.lean</code></pre>
+            <p>Rebuild the two libraries whenever you edit their source files. With Lean 4.36.0, <code>lean test_ash24.lean</code> checks the proofs. Adding <code>--run</code> also executes the regression tests. The proofs apply to the Lean definitions. Matching test vectors alone cannot establish that the JavaScript and Lean programs agree for every input.</p>
+            <p>For more background, see the <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/obt_lean_cz.md">Czech OBT guide</a> and the <a href="202606cip.html">three OBT Core Ideas Papers</a>. Their mnemonic, address and transaction formats remain outside these proofs.</p>
+            <p class="source-note">The December update follows <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/0e5653d03efcb8f6fe139bb78353cf420537cded/lean">revision 0e5653d</a>. The illustration uses the Lean line-logo geometry from <a href="https://lean-lang.org/">Lean’s official website</a>.</p>
+            <aside class="callout callout-edit" id="edit-f17qc" aria-labelledby="edit-f17qc-heading">
+              <p class="callout-label">EDIT <time datetime="2026-12">December 2026</time></p>
+              <h2 id="edit-f17qc-heading">F17 QC: checked mathematics behind the interference</h2>
+              <p>The standalone <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/f17qc_algo.lean">f17qc_algo.lean model on GitHub</a> now provides 34 checked theorems accompanying our <a href="f17qc_algo.html">interactive F17 QC demo</a>. It verifies the order-18 curve example, the proposed zero coset, exact algebraic phase-sum certificates and modular recovery of d = 7, including recovery from combined partial samples.</p>
+              <p>The file checks a fixed worked example: its coset and support constants are verified against the public function and phase calculation, rather than discovered from Q. The complex Fourier transform and Born-rule interpretation remain outside the current formal proofs.</p>
+            </aside>
+            <p class="source-note">See the <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/one-byte-toy/ash24_202612_cz.md">Czech ASH24 technical notes</a> for test vectors and the <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy guide</a> for the full experiment.</p>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="More articles">
+          <a href="202511obt.html"><small>Related note</small>One Byte Toy: Bitcoin ideas you can try.</a>
+          <a href="202606cip.html"><small>Related note</small>CIP: three core ideas behind One Byte Toy.</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

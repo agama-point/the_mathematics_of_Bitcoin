@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore an 8-bit model of Bitcoin key generation. Compare the same equation over different fields and follow every point on the F251 curve.">
+    <title>One Byte Toy (OBT) — AgamaPoint Bitcoin</title>
+    <link rel="canonical" href="https://www.agamapoint.com/bitcoin/one-byte-toy/index.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.agamapoint.com/bitcoin/one-byte-toy/index.html">
+    <meta property="og:title" content="One Byte Toy · Bitcoin key arithmetic in 8 bits">
+    <meta property="og:description" content="Choose a private key, follow the jumps on a torus and see the public point in coordinates and bytes.">
+    <meta property="og:image" content="https://www.agamapoint.com/bitcoin/blog/img/obt26.png">
+    <meta property="og:image:alt" content="One Byte Toy in orange and green lights">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One Byte Toy · Bitcoin key arithmetic in 8 bits">
+    <meta name="twitter:description" content="Try all 251 toy keys and follow the public points on a torus.">
+    <meta name="twitter:image" content="https://www.agamapoint.com/bitcoin/blog/img/obt26.png">
+    <link rel="icon" href="../blog/img/network.svg" type="image/svg+xml">
+    <script src="../blog/js/theme.js"></script>
+    <script src="../blog/js/views.js?v=20261215" defer></script>
+    <link rel="stylesheet" href="../blog/css/style.css?v=legend1">
+    <style>
+      .hero { padding-bottom:0; grid-template-columns:1fr; }
+      .hero p { max-width: 76ch; }
+      .hero h1 { margin-bottom:0; }
+      .hero .tagline { margin:2px 0 0; font:italic clamp(21px,3vw,29px)/1.25 Georgia,serif; color:var(--text); }
+      .hero .title-rule { width:100%; margin:22px auto 28px; border:0; border-top:1px solid var(--line); }
+      .obt-art { display:block; width:100%; max-width:850px; height:auto; margin:40px 0; }
+      .scale-visual { width:100%; max-width:720px; margin:24px 0; }
+      .explanation { display:flow-root; margin:36px 0; overflow-wrap:anywhere; }
+      .explanation h2 { margin:0 0 14px; font-size:24px; line-height:1.3; font-weight:500; }
+      .explanation p { max-width:76ch; }
+      .explanation[aria-labelledby="cosmic-scale"] { max-width:76ch; }
+      .explanation p a { text-decoration:underline; text-underline-offset:4px; }
+      #links > .explanation { border-top:1px solid var(--line); padding-top:24px; }
+      .explanation .read { color:var(--accent); }
+      .callout a, .hero a, #playground ol a, .card p a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .workbench { margin-bottom: 48px; border: 1px solid var(--line); background: var(--panel); }
+      .workbench canvas { display: block; width: 100%; height: clamp(280px, 48vw, 510px); touch-action: pan-y pinch-zoom; cursor: grab; background: radial-gradient(ellipse, #192937, #0b1118 76%); }
+      #torus.free-drag { touch-action:none }
+      #playground [hidden] { display:none; }
+      #flat { object-fit:contain; touch-action:auto; cursor:default; }
+      .workbench canvas:active { cursor: grabbing; }
+      .torus-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px 4%; }
+      .torus-controls label, .torus-controls output { font: 16px monospace; }
+      .torus-controls input[type="range"] { flex: 1 1 200px; min-width: 0; height: 32px; accent-color: var(--accent); cursor: pointer; }
+      .torus-controls .lines-toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; min-height: 36px; }
+      .lines-toggle input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; cursor: pointer; }
+      .torus-controls button { border: 1px solid var(--line); color: var(--text); background: var(--bg); padding: 8px 14px; cursor: pointer; font-size: 14px; }
+      .torus-controls button:hover { border-color: var(--accent); }
+      .workbench p { margin: 0 4% 22px; color: var(--muted); font-size: 15px; }
+      .workbench a { color: var(--accent); }
+      @media (max-width: 700px) { .torus-controls input[type="range"] { flex-basis: 100%; } }
+      .topbar { background:var(--bg); z-index:5; }
+      .topbar nav { gap:clamp(12px,2vw,26px); flex-wrap:wrap; }
+      @media (min-width:1000px) and (min-height:720px) {
+        .topbar { position:sticky; top:0; height:72px; }
+        html { scroll-padding-top:84px; }
+      }
+      @media (max-width:999px) {
+        .topbar { height:auto; flex-direction:column; padding:14px 0; gap:10px; }
+        .topbar nav { width:100%; gap:8px 16px; }
+        .topbar nav a { padding:5px 0; }
+      }
+      .hero > div { min-width:0 }
+      #playground ol { padding-left:1.4em; line-height:1.9; }
+      .facts { border-collapse:collapse; width:100%; max-width:76ch; font-size:clamp(14px,2vw,16px); }
+      .facts th,.facts td { border-bottom:1px solid var(--line); padding:9px 6px; text-align:left; overflow-wrap:anywhere; }
+      .facts th:first-child { padding-left:0 }
+      .facts td { font-variant-numeric:tabular-nums }
+      .explanation details { border-top:1px solid var(--line); padding:12px 0; max-width:76ch; }
+      .explanation summary { cursor:pointer; font-weight:600; }
+      .explanation summary::marker { color:var(--accent); }
+      .torus-controls { padding:15px 4%; }
+      .torus-controls .steps { display:flex; align-items:center; gap:10px; width:100%; }
+      .steps input[type=range] { height:44px; margin:0; }
+      .torus-controls button { min-width:44px; min-height:44px; }
+      .torus-controls button:disabled { opacity:.45; cursor:default; }
+      .torus-controls .lines-toggle { min-height:44px; }
+      .torus-controls output { min-width:0; }
+      .torus-controls label[for=point-count] { color:var(--accent); }
+      .bytes { width:100%; color:var(--muted); font:15px/1.6 monospace; }
+      .bytes code { color:var(--text); white-space:nowrap; }
+      #share-link { width:100%; font:inherit; }
+      .paths a { text-decoration:underline; text-underline-offset:3px; }
+      .paths { line-height:2; }
+      .paths + .section-title { border-top:0; padding:12px 0 0; }
+      #copy-status:empty { display:none; }
+      .cycle { font-family:monospace; }
+      :root { --formula: #fff; --body-copy: #c2c6c8; }
+      html[data-theme=light] { --formula: #000; --body-copy: #40464a; }
+      main { color:var(--body-copy); }
+      main h1, main h3 { color:var(--formula); }
+      .hero p.formula, .section-title .formula, .formula, .cycle,
+      #current-point, .bytes code, .torus-controls label[for="point-count"] { color:var(--formula); }
+      .links { display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)) }
+      .links h3 { margin:0 0 14px; font-size:18px }
+      .links a { color:var(--text); display:block; padding:8px 0; border-top:1px solid var(--line); line-height:1.45 }
+      .difficulty span, .links a[aria-describedby] { display:flex; gap:9px; align-items:baseline }
+      .difficulty span::before, .links a[aria-describedby]::before {
+        content:""; flex:none; width:.6em; height:.6em; border-radius:50%; background:var(--dot);
+      }
+      #easy, [aria-describedby="easy"] { --dot:#42b87a }
+      #neutral, [aria-describedby="neutral"] { --dot:#93989f }
+      #advanced, [aria-describedby="advanced"] { --dot:#ef5656 }
+      .links a:hover, .links a:focus-visible { color:var(--accent); text-decoration:underline }
+    </style>
+    <script defer src="../blog/js/agama_functions.js"></script>
+    <script defer src="torus.js?v=grid3"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <a class="brand-home" href="../blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a>
+          <small>/ bitcoin / OBT</small>
+        </div>
+        <nav aria-label="Main navigation">
+          <a href="#playground">Torus</a>
+          <a href="#f251-heading">F251</a>
+          <a href="obt_lab.html">OBT Lab</a>
+          <a href="qc-shor8.html">OBT Shor</a>
+          <a href="#links-title">Articles</a>
+          <a href="../blog/index.html">Journal</a>
+          <button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="intro">
+          <div>
+            <div class="eyebrow">Bitcoin experiments / OBT</div>
+            <h1 id="intro">One <em>Byte</em> Toy</h1>
+            <p class="tagline">Big maths with small numbers.</p>
+            <hr class="title-rule">
+            <p>What would Bitcoin’s key arithmetic look like if you could draw every public key on one screen? In One Byte Toy (OBT), a private key fits in one byte. Each of the two coordinates of the public point fits in one byte too.</p>
+            <p>Bitcoin’s <a href="https://www.secg.org/sec2-v2.pdf">secp256k1</a> uses a 256-bit prime. We kept the shape of its curve equation.</p>
+            <p><em style="font-family:Georgia,serif;font-size:1.2em;color:var(--accent)">To make it easier to understand, we scaled it down to just 8 bits:</em></p>
+            <p class="formula"><i>y</i>² ≡ <i>x</i>³ + 7 (mod <i>p</i>), with <i>p</i> = 251.</p>
+            <p>The prime <i>p</i> tells us where the arithmetic wraps around. Bitcoin uses <span class="formula"><i>p</i> = 2<sup>256</sup> − 2<sup>32</sup> − 977</span>. Changing <i>p</i> keeps the equation’s shape but changes which points lie on the curve.</p>
+            <p>The <a href="../blog/202501f17.html">F₁₇ example</a> in <cite>Matematika Bitcoinu</cite> has just 17 finite points. You can draw them all on paper. For the interactive model we wanted a larger grid that still fits each coordinate into one byte.</p>
+            <h2>OBT is F251. Why F₂₅₁?</h2>
+            <p>Eight bits give us <span class="formula">2<sup>8</sup> = 256</span> values, from 0 to 255. The largest prime in that range is 251, so we use coordinates from 0 to 250. <a href="../blog/202512f251.html">Read the article: From F17 to F251 →</a></p>
+            <table class="facts" aria-label="Bitcoin and One Byte Toy key arithmetic">
+              <thead><tr><th scope="col">Key arithmetic</th><th scope="col">Bitcoin</th><th scope="col">OBT</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Coordinate size</th><td>256 bits</td><td>8 bits</td></tr>
+                <tr><th scope="row">Prime p</th><td><span class="formula">≈ 2<sup>256</sup></span></td><td>251</td></tr>
+                <tr><th scope="row">Equation mod p</th><td class="formula">y² ≡ x³ + 7</td><td class="formula">y² ≡ x³ + 7</td></tr>
+                <tr><th scope="row">Private key choices</th><td><span class="formula">≈ 2<sup>256</sup></span></td><td>251</td></tr>
+              </tbody>
+            </table>
+            <p>You can try every key in this model. Use it only for learning.</p>
+          </div>
+        </section>
+
+        <section class="explanation callout" aria-labelledby="cosmic-scale">
+          <p class="callout-label">From F251 to Bitcoin</p>
+          <h2 id="cosmic-scale">Would the observable universe be wide enough?</h2>
+          <p>Look at the orange F251 grid below. Imagine it measures 25 cm across on your screen. With 251 columns, that gives us roughly one column per millimetre.</p>
+          <figure class="hero-visual scale-visual">
+            <img src="f17-f251.svg" width="720" height="448" alt="The 17 green points of F17 are shown at twice the scale of the 251 orange points of F251.">
+            <figcaption class="visual-caption">Same curve equation · F17 shown at 2× scale</figcaption>
+          </figure>
+          <p>Now keep the same spacing as in the orange grid. How wide would the grid have to be to plot Bitcoin’s public keys?</p>
+          <p>On Bitcoin’s <a href="https://www.secg.org/sec2-v2.pdf">secp256k1 curve</a>, each axis has almost <span class="formula">2<sup>256</sup></span> possible coordinates. Only points on the curve represent public keys, but the grid still needs room for every column.</p>
+          <p class="formula">Grid width ≈ 2<sup>256</sup> × 1 mm ≈ 1.16 × 10<sup>74</sup> metres.</p>
+          <p><a href="https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/">NASA estimates</a> that the observable universe spans about 92 billion light-years, or <span class="formula">8.7 × 10<sup>26</sup></span> metres. Divide those widths and you get <strong><span class="formula">1.3 × 10<sup>47</sup></span> observable universes</strong> side by side, just to draw the horizontal axis.</p>
+          <p>What if we shrank the spacing to the scale of an atom? At one ångström (<span class="formula">1 Å = 10<sup>−10</sup> m</span>) per column, the grid would be ten million times narrower. Yet <span class="formula">2<sup>256</sup> × 10<sup>−10</sup> m ≈ 1.16 × 10<sup>67</sup> m</span>. We’d still need <span class="formula">1.3 × 10<sup>40</sup></span> observable universes side by side.</p>
+          <p>Now imagine just one <a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt">Planck length</a> between columns. The horizontal axis would still span <span class="formula">2<sup>256</sup> × 1.616 × 10<sup>−35</sup> m ≈ 1.87 × 10<sup>42</sup> m</span>. That’s about <span class="formula">2.15 × 10<sup>15</sup></span> observable universes side by side.</p>
+        </section>
+
+        <section id="playground" aria-labelledby="lab-title">
+          <div class="section-title"><h2 id="lab-title">F251 on a torus</h2><span class="formula">y² ≡ x³ + 7</span></div>
+          <ol aria-label="Try it yourself">
+            <li><a href="#k=5">Start with k = 5</a> and move the slider one step.</li>
+            <li>Watch the white ring move to your new public point.</li>
+            <li><a href="obt_lab.html">Explore OBT Lab</a> to sign a message.</li>
+          </ol>
+          <div class="workbench">
+            <canvas id="torus" aria-label="Rotating wireframe torus with orange F251 points and the latest point in white" aria-describedby="torus-help"></canvas>
+            <canvas id="flat" width="1120" height="1120" hidden aria-label="F251 grid showing the path from G to the current public key" aria-describedby="grid-help current-point"></canvas>
+            <div class="torus-controls">
+              <label for="point-count">Private key k <span aria-hidden="true">= <span id="total">5</span> / 251</span></label>
+              <output id="current-point" for="point-count" aria-live="off">Public key Q = 5G = (100, 104)</output>
+              <div class="steps">
+                <button type="button" id="prev-key" aria-label="Subtract one jump">−1</button>
+                <input id="point-count" type="range" min="1" max="251" value="5" step="1">
+                <button type="button" id="next-key" aria-label="Add one jump">+1</button>
+              </div>
+              <div class="bytes">Hex · k <code id="hex-k">05</code> · raw coordinates (x, y) <code id="hex-q">64 68</code></div>
+              <button type="button" id="mode" aria-controls="torus flat">Show 2D</button>
+              <label class="lines-toggle"><input type="checkbox" id="show-lines" checked> Lines</label>
+              <button type="button" id="build">Add points</button>
+              <button type="button" id="spin">Pause rotation</button>
+              <label class="lines-toggle" id="drag-control"><input type="checkbox" id="free-drag"> Free drag on touch</label>
+              <button type="button" id="copy-key">Copy link</button>
+              <span id="copy-status" role="status"></span>
+              <input id="share-link" aria-label="Link to this toy point" readonly hidden>
+            </div>
+            <p id="end-cycle" hidden>One more jump gives <span class="formula">252G = 𝒪</span>. The cycle closes here, outside the grid. <a href="#k=1">Return to G →</a></p>
+            <p id="torus-help">Drag sideways to rotate. On touchscreens, swipe vertically to scroll or enable free drag to tilt the torus too. Use the arrow keys on the slider for single jumps.</p>
+            <p id="grid-help" hidden>Read x across and y upwards. Grey dots show the remaining points. Orange dots trace the path from G to the white ring at Q. The brighter line marks the latest jump. Switch back to 3D to see how the edges meet.</p>
+            <p>The torus joins opposite edges of the square grid to show how coordinates wrap. Only the marked points satisfy the equation. The lines trace the order of your jumps. Dashed segments pass behind the surface.</p>
+            <p><a href="../blog/202512f251.html">Explore the flat grid →</a> · <a href="obt_lab.html">Next step: sign a message →</a></p>
+          </div>
+          <aside class="callout" aria-labelledby="key-jumps">
+            <h2 id="key-jumps">The private key counts the jumps. The public key is where you land.</h2>
+            <p>The private key is a scalar — the number <i>k</i> you choose with the slider. Each jump adds the same generator point <span class="formula"><i>G</i> = (10, 76)</span> using elliptic curve addition.</p>
+            <p>Try <strong><span class="formula">k = 5</span></strong>. Starting at the point at infinity (𝒪), the first jump takes you to G, the second to <span class="formula">2 ⋅ G</span> and the fifth to <span class="formula">5 ⋅ G = (100, 104)</span>. Since 𝒪 lies outside the grid, you see five points but only four connecting lines.</p>
+            <p>The public key is the resulting point <strong><span class="formula">Q = k ⋅ G</span></strong>. The white ring marks it on the torus. The coordinates (x, y) beside the slider tell you exactly where you landed.</p>
+          </aside>
+          <section class="explanation" aria-labelledby="f251-heading">
+            <h2 id="f251-heading">Inside the 8-bit model: arithmetic in F₂₅₁</h2>
+            <p>Try <a href="#k=1">one jump</a>, then <a href="#k=2">two</a>. Adding <span class="formula">G = (10, 76)</span> to itself gives <span class="formula">2G = (201, 16)</span>. Keep adding G and eventually you return to the starting point.</p>
+            <p class="cycle" aria-label="From the identity through all 251 finite points and back to the identity">𝒪 → G → 2G → 3G → … → 251G → 𝒪</p>
+            <p>There are 251 values for each coordinate. This curve happens to have 251 finite points as well. The extra point 𝒪 brings the total to 252. It has no grid coordinates, so the slider ends at <a href="#k=251">251G</a>.</p>
+            <details>
+              <summary>Why 251 instead of 256?</summary>
+              <p>A byte wraps at 256. Here we calculate modulo the prime 251 so every nonzero value has a multiplicative <a href="../blog/202501f17.html#division-by-inverse">inverse</a>. Try <span class="formula">250 + 5</span>. The result is 4 on our grid and 255 in ordinary byte arithmetic.</p>
+            </details>
+            <details>
+              <summary>How can you divide on the grid?</summary>
+              <p>Divide by 9 by multiplying by 28. Their product is 252, which leaves a remainder of 1 after division by 251. For example, <span class="formula">18 × 28 = 504 ≡ 2 (mod 251)</span>.</p>
+            </details>
+            <details>
+              <summary>Why does the choice of G matter?</summary>
+              <p>The order of a point counts the additions it takes to return to 𝒪. Our G generates the entire group in 252 jumps. Starting with 2G instead would visit only the even multiples and return after 126 jumps. Try changing the base point in the <a href="../blog/202512f251.html">flat grid explorer</a>.</p>
+            </details>
+            <details>
+              <summary>How much information fits in a toy key?</summary>
+              <p>Choosing uniformly among 251 keys gives <span class="formula">log₂(251) ≈ 7.97</span> bits of entropy. At <a href="#k=5">k = 5</a>, the private byte is 05 in hexadecimal. The public coordinates (100, 104) are 64 and 68 in hex. We display these two raw bytes in x, y order without any prefix.</p>
+            </details>
+            <details>
+              <summary>Glossary of symbols</summary>
+              <table class="facts" aria-label="Symbols in the torus demo">
+                <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">p</th><td>Prime modulus for coordinates</td><td>251</td></tr>
+                  <tr><th scope="row">Fₚ</th><td>Finite field where we do arithmetic</td><td>F₂₅₁</td></tr>
+                  <tr><th scope="row">G</th><td>Generator added at each jump</td><td>(10, 76)</td></tr>
+                  <tr><th scope="row">k</th><td>Private scalar counting jumps</td><td>3</td></tr>
+                  <tr><th scope="row">Q</th><td>Public point kG</td><td>(41, 144)</td></tr>
+                  <tr><th scope="row">n</th><td>Order of G</td><td>252</td></tr>
+                  <tr><th scope="row">𝒪</th><td>Identity, or point at infinity</td><td>252G</td></tr>
+                </tbody>
+              </table>
+            </details>
+            <h3>What changes in Bitcoin?</h3>
+            <table class="facts" aria-label="How the teaching model differs from Bitcoin">
+              <thead><tr><th scope="col">Property</th><th scope="col">OBT</th><th scope="col">Bitcoin</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Generator order</th><td>252, composite</td><td>Prime, <span class="formula">≈ 2<sup>256</sup></span></td></tr>
+                <tr><th scope="row">Hash example</th><td>ASH24</td><td>SHA-256</td></tr>
+                <tr><th scope="row">Signatures</th><td>ESS251</td><td>ECDSA and Schnorr</td></tr>
+              </tbody>
+            </table>
+            <p>In the toy group you can reach a shorter cycle by choosing another nonzero point. Bitcoin’s prime-order group has no such shorter cycle for a nonzero point. The toy signatures and hashes are for experiments only.</p>
+          </section>
+        </section>
+
+        <section id="links" aria-labelledby="links-title">
+          <section class="explanation" aria-labelledby="cip">
+            <h2 id="cip">Three Core Ideas Papers for One Byte Toy</h2>
+            <p>The Core Ideas Papers (CIPs) describe how OBT records a key, encodes a public point and signs a transaction. Each link opens the corresponding paper on GitHub.</p>
+            <p><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_mnemonic.md">OBT Mnemonic</a> represents one byte with three words. The first two encode four bits each. The third helps catch copying errors.</p>
+            <p><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_address.md">OBT Address</a> turns the two coordinate bytes you see above into a Toy32 address beginning with <code>a1</code>. Decoding it gives you the original public point.</p>
+            <p><a href="https://github.com/agama-point/obt_wallet/blob/main/cip/obt_transaction.md">OBT Transaction</a> specifies which four fields the sender signs. OBT hashes the sender, the previous transaction ID, the recipient and the amount with ASH24, then signs the digest with ESS251.</p>
+            <a class="read" href="../blog/202606cip.html">Read the article with worked examples →</a>
+          </section>
+          <section class="explanation">
+            <h2>OBT Lab — From a private key to a verified signature</h2>
+            <p>Choose a private key and sign a short message. Change one byte and compare the two points that the verification calculation produces on the torus.</p>
+            <a class="read" href="obt_lab.html">Explore OBT Lab →</a>
+          </section>
+          <section class="explanation">
+            <h2>Shor on F251 — Can you recover the private key?</h2>
+            <p>Choose one of three public points and watch the waves reinforce or cancel. This classical simulation shows how Fourier samples can reveal the corresponding toy private key.</p>
+            <a class="read" href="qc-shor8.html">Try the Shor demo →</a>
+          </section>
+          <img class="obt-art" src="../blog/img/obt26.png" width="1591" height="988" loading="lazy" alt="OBT — One Byte Toy">
+          <div class="section-title"><h2>Learning paths</h2></div>
+          <div class="paths">
+            <p><strong>Curve basics</strong> · <a href="../blog/202501f17.html">F17</a> → <a href="../blog/202512f251.html">F251</a> → <a href="#k=5">Torus</a> → <a href="obt_lab.html">OBT Lab</a></p>
+            <p><strong>Quantum computing</strong> · <a href="#k=5">Torus</a> → <a href="qc-shor8.html">Shor on F251</a> → <a href="../blog/202602qc56.html">Experiments</a> → <a href="../blog/2026bqw.html">Post-quantum Bitcoin</a></p>
+          </div>
+          <div class="section-title"><h2 id="links-title">Articles and resources</h2></div>
+          <div class="difficulty legend-box">
+            <div><strong>Reading difficulty</strong>:</div>
+            <span id="easy">Easy introduction</span>
+            <span id="neutral">Neutral</span>
+            <span id="advanced">Most demanding</span>
+          </div>
+          <div class="links">
+            <div>
+              <h3>One Byte Toy &amp; curves</h3>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/202511obt.html">Article · One Byte Toy, from keys to blocks</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202511hash.html">ASH24 and hash collisions</a>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/obt_demo.html">Older version of the demo</a>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/202602obtw.html">OBT wallet</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202512bbr.html">Bit Block Rithm</a>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/202501f17.html">Explore F17</a>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/202501f17.html#division-by-inverse">Modular inverses</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202512f251.html">Inside the F251 curve</a>
+            </div>
+            <div>
+              <h3>Shor & the experiments</h3>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/202309qc.html">How Shor reaches a private key</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202602qc56.html">Five bits, six bits — what counts?</a>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/202601shf17.html">Shor on F17 and F251</a>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/202601shf17.html#explorer">Try the working Fourier explorer</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/f17qc_algo.html">F17 · Waves to a private scalar</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/F17qc.html">Earlier F17 demonstration</a>
+            </div>
+            <div>
+              <h3>Bitcoin & quantum computing</h3>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/202312qt.html">From small circuits to Bitcoin</a>
+              <a aria-describedby="easy" title="Easy introduction" href="../blog/2026bqw.html">Bitcoin in a quantum world</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202611pqbip.html">Post-quantum proposals</a>
+              <a aria-describedby="neutral" title="Neutral" href="../blog/202612ecc.html">Bitcoin and the other curves</a>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/202612fud.html">Quantum, AI and Bitcoin</a>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/20261211bn254.html">BN254 and Bitcoin</a>
+              <a aria-describedby="advanced" title="Most demanding" href="../blog/20261211apok.html">Cryptocalypse</a>
+            </div>
+            <div>
+              <h3>GitHub</h3>
+              <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/tree/main/one-byte-toy">One Byte Toy · code and tables</a>
+              <a href="https://github.com/agama-point/the_mathematics_of_Bitcoin/blob/main/lean/f17qc_algo.lean">F17 calculation in Lean</a>
+              <a href="https://github.com/agama-point/obt_wallet">OBT wallet</a>
+              <a href="https://github.com/agama-point/obt_app">OBT app</a>
+              <a href="https://github.com/agama-point/Bit-Block-Rithm">Bit Block Rithm</a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <a href="../blog/">← AgamaPoint Bitcoin Journal</a>
+        <span class="page-views" data-page-views="obt" aria-live="polite" hidden></span>
+      </footer>
+    </div>
+  </body>
+</html>

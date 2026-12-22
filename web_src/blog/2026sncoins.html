@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What does a 21-second quantum estimate tell us about early Bitcoin rewards? Compare preparation, latency and sustained throughput in two hypothetical schedules.">
+    <meta name="color-scheme" content="dark light">
+    <title>Satoshi’s coins and the three clocks of quantum computing — AgamaPoint Bitcoin</title>
+    <link rel="icon" href="img/network.svg" type="image/svg+xml">
+    <script src="js/theme.js"></script>
+    <script src="js/views.js" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-brand-links">
+  </head>
+  <body>
+    <a class="skip" href="#main" style="position:absolute;left:-10000px" onfocus="this.style.left='16px'" onblur="this.style.left='-10000px'">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand"><a class="brand-home" href="https://www.agamapoint.com/bitcoin/blog/"><span class="brand-mark" aria-hidden="true">₿</span><span>agama<span class="brand-point">point</span></span></a><small>/ <a href="https://www.agamapoint.com/bitcoin/">bitcoin</a> / <a href="https://www.agamapoint.com/bitcoin/blog/">blog</a></small></div>
+        <nav aria-label="Main navigation">
+          <a class="active" href="index.html">Journal</a><a class="external" href="https://www.agamapoint.com/bitcoin/">The project</a><button class="theme-toggle" type="button" aria-label="Switch to light mode">☀ Light</button>
+        </nav>
+      </header>
+      <main id="main">
+        <a class="back" href="index.html">All journal entries</a>
+        <article>
+          <header class="article-heading">
+            <div class="meta">
+              <time datetime="2026-12">December 2026</time><span>·</span><span class="tag">Quantum computing</span>
+            </div>
+            <h1>Satoshi’s coins and the three clocks of quantum computing</h1>
+            <aside class="callout" aria-label="The story behind the coins">
+              <p class="callout-label">The story behind the coins</p>
+              <p><a href="satoshi-nakamoto.html">Who was Satoshi Nakamoto?</a> Seven names keep coming up. What do Bitcoin’s earliest emails, forum posts and lines of code actually tell us about the person behind the pseudonym?</p>
+            </aside>
+            <p class="deck">A paper gives a time for one part of a calculation. How much does that tell us about years of continuous operation?</p>
+            <div class="meta">AGAMAPOINT <span>·</span> 3–6 min read</div>
+          </header>
+          <div class="prose">
+            <h2 id="online-ecdlp">What takes 21 seconds?</h2>
+                <p>An <a href="https://arxiv.org/abs/2612.13694">8 December preprint by Khattar, Zalcman, Ekerå, Babbush and Gidney</a> models parallel Shor attacks on secp256k1. With demanding fault-tolerant, fast-clock superconducting assumptions and machines primed before the target key appears, the post-key phase takes about <strong>21 seconds</strong> using at most <strong>13 quantum-networked or 37 classically coordinated quantum machines</strong>. This is a resource model, not a demonstrated attack, a classical break, or evidence that such hardware exists.</p>
+            <p>Early pay-to-public-key (P2PK) outputs put the public key directly on the blockchain. For these outputs, public exposure begins when the output is published. There is no need to wait for a spending transaction to reveal the key in the mempool. Sustained throughput matters much more here than winning a race before confirmation.</p>
+            <h2 id="satoshi-clock">Three ways to measure time</h2>
+              <p>Imagine the first successful quantum recovery of a Bitcoin private key. <strong>When did the stopwatch start?</strong> Three clocks tell different parts of the story.</p>
+              <ul>
+                <li><strong>Time to first result</strong> starts when the team begins designing and testing the experiment. It ends when they verify the first recovered key.</li>
+                <li><strong>Latency</strong> measures how long one request takes. The <a href="#online-ecdlp">21-second estimate above</a> covers only the phase after the public key arrives, with the machines already prepared.</li>
+                <li><strong>Throughput</strong> counts how many distinct, verified results the same equipment delivers over a day or a week, including downtime and failed runs.</li>
+              </ul>
+            <p>The authors explicitly allow the prepared state to be reused for successive targets in their model. The uncertainty lies in how reliably a future installation could sustain that cycle. <a href="https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/calibration-jobs">IBM’s operational documentation</a> describes how today’s devices need monitoring and recalibration when parameters drift. Those observations cannot tell us how often a future fault-tolerant installation would need attention.</p>
+            <h2>How many rewards, and whose coins?</h2>
+              <p>Now consider the famous million bitcoins. At <strong>50 BTC per block</strong>, that would mean 20,000 mining rewards. A <a href="https://farside.co.uk/satoshis-1-million-bitcoin/">more conservative analysis</a> attributed 600,000–700,000 BTC to a dominant early miner, or 12,000–14,000 rewards. Neither estimate proves the miner was Satoshi. Counting rewards gives us a key count only if each used a different key, and coins mined are not necessarily coins still unspent.</p>
+            <h2>Two hypothetical schedules</h2>
+            <p>Both columns assume a single fleet handling one key at a time. Neither includes research, construction or testing before the fleet enters service. The first column of times treats the modelled latency as a sustained interval. The second allows one day to prepare the fleet and then assumes one verified result per day.</p>
+            <aside class="callout">
+              <p><strong>Why 24 hours?</strong> We chose a round number to show how the answer depends on throughput. Nobody has measured this interval on hardware capable of the task. Calibration, retries, resets and downtime could push the average well beyond a day per result. It could also be shorter.</p>
+            </aside>
+              <div class="article-table" role="region" tabindex="0" aria-label="Illustrative key recovery times">
+                <table>
+                  <caption>Illustrative elapsed time to the last result · years of 365.25 days</caption>
+                  <thead><tr><th scope="col">Distinct keys</th><th scope="col">Already prepared, 21 seconds per key</th><th scope="col">One day of initial setup, then 24 hours per key</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">12,000</th><td>2 days 22 h</td><td>32.9 years</td></tr>
+                    <tr><th scope="row">14,000</th><td>3 days 9 h 40 min</td><td>38.3 years</td></tr>
+                    <tr><th scope="row">20,000</th><td>4 days 20 h 40 min</td><td>54.8 years</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            <p>For 20,000 distinct keys, the slower illustration gives 20,001 days, or <strong>nearly 55 years</strong>. That figure is neither an upper bound nor a safety margin. The faster illustration comes in just under five days. Multiple independent fleets could shorten the elapsed time if they could work concurrently without shared bottlenecks. Neither schedule includes moving coins or confirming transactions.</p>
+            <p>To evaluate a future demonstration, ask how many distinct results the same equipment verified over a sustained period, how many attempts failed and how much time the equipment spent offline. A single successful run answers none of those questions.</p>
+          </div>
+        </article>
+        <nav class="article-end" aria-label="Related reading">
+          <a href="202612fud.html#online-ecdlp"><small>Back to the overview</small>Quantum, AI and Bitcoin</a>
+          <a href="202602qc56.html"><small>Experiments and controls</small>What counts as a quantum key break?</a>
+        </nav>
+      </main>
+      <footer>
+        <span class="page-views" data-page-views aria-live="polite" hidden></span>
+        <span>© 2026 AgamaPoint · An independent Bitcoin notebook.</span><a href="https://www.agamapoint.com/bitcoin/">Part of agamapoint.com</a>
+      </footer>
+    </div>
+  </body>
+</html>
